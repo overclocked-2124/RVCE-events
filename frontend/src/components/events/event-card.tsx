@@ -3,7 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- Storybook's Vite renderer cannot render next/image. */
 
 import Link from "next/link";
-import { ArrowUpRight, CalendarDays, MapPin, Sparkles } from "lucide-react";
+import { ArrowUpRight, Award, CalendarDays, MapPin } from "lucide-react";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
@@ -112,7 +112,7 @@ export function EventCard({
               variant="outline"
               className="rounded-md border-border bg-card text-primary"
             >
-              <Sparkles aria-hidden="true" className="mr-1 size-3" />
+              <Award aria-hidden="true" className="mr-1 size-3" />
               {points} AICTE points
             </Badge>
           )}
@@ -123,7 +123,7 @@ export function EventCard({
         <h3 className="mt-2 wrap-anywhere font-display text-xl font-semibold leading-tight text-card-foreground sm:text-2xl">
           {href ? (
             <Link href={href} className="rounded-sm focus-visible:outline-none">
-              <span className="absolute inset-0" aria-hidden="true" />
+              <span className="absolute inset-0 z-10" aria-hidden="true" />
               <span className="relative">{title}</span>
             </Link>
           ) : (

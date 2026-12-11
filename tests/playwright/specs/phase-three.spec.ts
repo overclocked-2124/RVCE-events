@@ -140,6 +140,35 @@ test("published agendas, club directory, post-event feedback and institutional r
 
     await action(club.api, baseURL, "club-publish", { id: event.id });
     const publicPage = await visitor.context.newPage();
+    await publicPage.goto("/events");
+    const filters = publicPage.getByRole("button", {
+      name: "Filters",
+      exact: true,
+    });
+    await expect(filters).toHaveAttribute("aria-expanded", "false");
+    await capture(publicPage, "catalog", testInfo);
+    await filters.press("Enter");
+    const date = new Intl.DateTimeFormat("en-CA", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: "Asia/Kolkata",
+    }).format(new Date(editor.endTime));
+    await publicPage.getByLabel("Date", { exact: true }).fill(date);
+    await expect(publicPage).toHaveURL(new RegExp(`date=${date}`));
+    await expect(
+      publicPage.getByRole("link", { name: new RegExp(editor.title) }),
+    ).toBeVisible();
+    await capture(publicPage, "catalog-filters-open", testInfo);
+    await publicPage.reload();
+    const removeDateFilter = publicPage.getByRole("button", {
+      name: /^Remove .* filter$/,
+    });
+    await expect(removeDateFilter).toBeVisible();
+    await removeDateFilter.press("Enter");
+    await expect(filters).toBeFocused();
+    await expect(publicPage).toHaveURL(/\/events$/);
+
     await publicPage.goto(`/events/${event.slug}`);
     await expect(
       publicPage.getByRole("heading", { name: "Mapping briefing" }),
