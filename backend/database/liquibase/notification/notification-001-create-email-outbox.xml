@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="notification-001-create-email-outbox" author="rvce-events">
+        <sql>CREATE SCHEMA IF NOT EXISTS notification</sql>
+        <createTable schemaName="notification" tableName="email_outbox">
+            <column name="id" type="UUID"><constraints primaryKey="true" nullable="false" primaryKeyName="pk_email_outbox"/></column>
+            <column name="recipient" type="VARCHAR(320)"><constraints nullable="false"/></column>
+            <column name="subject" type="VARCHAR(998)"><constraints nullable="false"/></column>
+            <column name="message" type="TEXT"><constraints nullable="false"/></column>
+            <column name="ticket" type="JSONB"/>
+            <column name="status" type="VARCHAR(16)" defaultValue="PENDING"><constraints nullable="false"/></column>
+            <column name="attempts" type="INT" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="available_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="locked_until" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="lock_token" type="UUID"/>
+            <column name="last_error" type="VARCHAR(2000)"/>
+            <column name="created_at" type="TIMESTAMP WITH TIME ZONE" defaultValueComputed="CURRENT_TIMESTAMP"><constraints nullable="false"/></column>
+            <column name="sent_at" type="TIMESTAMP WITH TIME ZONE"/>
+        </createTable>
+        <sql>ALTER TABLE notification.email_outbox ADD CONSTRAINT ck_email_outbox_status CHECK (status IN ('PENDING', 'SENT', 'FAILED'))</sql>
+        <createIndex schemaName="notification" tableName="email_outbox" indexName="idx_email_outbox_pending">
+            <column name="status"/><column name="available_at"/><column name="created_at"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

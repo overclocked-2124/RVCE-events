@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="identity-001-create-identity" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE clubs (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                slug VARCHAR(100) NOT NULL UNIQUE,
+                name VARCHAR(200) NOT NULL,
+                recovery_email VARCHAR(320) NOT NULL,
+                password_hash TEXT NOT NULL,
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+            CREATE TABLE users (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                email VARCHAR(320) NOT NULL UNIQUE,
+                full_name VARCHAR(200) NOT NULL,
+                usn VARCHAR(10) UNIQUE,
+                department VARCHAR(100),
+                graduation_year SMALLINT,
+                role VARCHAR(30) NOT NULL DEFAULT 'STUDENT'
+                    CHECK (role IN ('STUDENT','COUNSELOR','SUPER_ADMIN')),
+                counselor_id UUID REFERENCES users(id),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CONSTRAINT users_rvce_email CHECK (email = lower(email) AND email LIKE '%@rvce.edu.in'),
+                CONSTRAINT users_usn_format CHECK (usn IS NULL OR usn ~ '^1RV[0-9]{2}[A-Z]{2}[0-9]{3}$')
+            );
+            CREATE INDEX users_counselor_id_idx ON users(counselor_id) WHERE counselor_id IS NOT NULL;
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

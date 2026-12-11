@@ -1,0 +1,3 @@
+spring:
+  liquibase:
+    enabled: ${LIQUIBASE_ENABLED:true}

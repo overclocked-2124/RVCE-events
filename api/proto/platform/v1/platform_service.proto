@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package rvce.events.platform.v1;
+
+option java_package = "in.rvce.events.platform.v1";
+option java_outer_classname = "PlatformProto";
+option java_multiple_files = true;
+
+// PlatformService exposes the private action dispatcher used by the Next.js BFF.
+service PlatformService {
+  // Execute dispatches one allow-listed platform action.
+  rpc Execute (PlatformRequest) returns (PlatformResponse);
+}
+
+// PlatformRequest carries the trusted action, JSON payload, and BFF actor.
+message PlatformRequest {
+  // Action key registered by a backend operation handler.
+  string action = 1;
+  // JSON object containing action-specific input.
+  string input_json = 2;
+  // Actor authenticated and resolved by the trusted BFF.
+  PlatformActor actor = 3;
+}
+
+// PlatformActor contains trusted identity and request metadata from the BFF.
+message PlatformActor {
+  // Stable identity identifier, empty for anonymous calls.
+  string id = 1;
+  // Verified email address when available.
+  string email = 2;
+  // Display name when available.
+  string name = 3;
+  // Platform role, or "anonymous" for public requests.
+  string role = 4;
+  // Client address forwarded by the trusted BFF.
+  string ip_address = 5;
+  // Optional profile image URL.
+  string picture = 6;
+  // Version of a dedicated credential at session issuance.
+  string session_version = 7;
+}
+
+// PlatformResponse contains the action result serialized as JSON.
+message PlatformResponse {
+  // JSON encoding of the successful result; null is represented as "null".
+  string output_json = 1;
+}

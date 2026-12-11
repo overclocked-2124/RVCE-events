@@ -1,5 +1,5 @@
-# Backend
+# RVCE Events backend
 
-This directory is reserved for Kotlin/JVM Spring Boot services and shared libraries.
+The Kotlin Spring Boot service hosts the platform actions consumed by the Next.js BFF over private gRPC. It manages event publishing, registrations, attendance, identity, AICTE records, and the notification outbox. PostgreSQL is the system of record and Liquibase applies the versioned changesets.
 
-No service modules have been created yet. Each future service will own its application code, Liquibase migrations, tests, and Protocol Buffer contracts.
+See [local development](../docs/LOCAL_DEVELOPMENT.md) for the run instructions. The [platform contract](../docs/IMPLEMENTATION_CONTRACT.md) documents the operation names and payloads.

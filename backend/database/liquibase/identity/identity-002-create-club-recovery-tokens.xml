@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="identity-002-create-club-recovery-tokens" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE club_recovery_tokens (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                club_id UUID NOT NULL REFERENCES clubs(id) ON DELETE CASCADE,
+                token_hash CHAR(64) NOT NULL UNIQUE CHECK (token_hash ~ '^[a-f0-9]{64}$'),
+                expires_at TIMESTAMPTZ NOT NULL,
+                consumed_at TIMESTAMPTZ,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+            CREATE INDEX club_recovery_tokens_expiry_idx ON club_recovery_tokens(expires_at) WHERE consumed_at IS NULL;
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

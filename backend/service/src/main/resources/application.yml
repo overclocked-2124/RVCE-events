@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: rvce-events-platform
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/rvce_events}
+    username: ${SPRING_DATASOURCE_USERNAME:rvce_events_app}
+    password: ${SPRING_DATASOURCE_PASSWORD:rvce_events_local}
+  liquibase:
+    change-log: classpath:db/changelog/master.xml
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+
+platform:
+  grpc:
+    host: ${PLATFORM_GRPC_HOST:127.0.0.1}
+    port: ${PLATFORM_GRPC_PORT:9090}
+
+app:
+  public-url: ${APP_PUBLIC_URL:http://localhost:3000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

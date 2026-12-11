@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <include file="db/changelog/identity/identity-001-create-identity.xml"/>
+    <include file="db/changelog/event/event-001-create-events.xml"/>
+    <include file="db/changelog/registration/registration-001-create-registrations.xml"/>
+    <include file="db/changelog/attendance/attendance-001-create-attendance.xml"/>
+    <include file="db/changelog/aicte/aicte-001-create-ledger.xml"/>
+    <include file="db/changelog/admin/admin-001-create-admin-and-audit.xml"/>
+    <include file="db/changelog/notification/notification-001-create-email-outbox.xml"/>
+    <include file="db/changelog/identity/identity-002-create-club-recovery-tokens.xml"/>
+    <include file="db/changelog/identity/identity-003-student-targets.xml"/>
+    <include file="db/changelog/aicte/aicte-002-create-transcript-issuances.xml"/>
+    <include file="db/changelog/aicte/aicte-003-transcript-snapshot.xml"/>
+    <include file="db/changelog/admin/admin-002-create-login-throttle.xml"/>
+</databaseChangeLog>

@@ -11,59 +11,53 @@ services:
       GOOGLE_CLIENT_SECRET: "${GOOGLE_CLIENT_SECRET}"
       AUTH_SECRET: "${AUTH_SECRET}"
       NEXT_PUBLIC_APP_URL: "${NEXT_PUBLIC_APP_URL:-https://events.codingclubrvce.com}"
+      PLATFORM_RPC_ADDRESS: backend:9090
+      PLATFORM_RPC_TOKEN: "${PLATFORM_RPC_TOKEN}"
+      PLATFORM_PROTO_PATH: /app/api/proto/platform/v1/platform_service.proto
+      APP_ASSET_DIR: /var/lib/rvce-events/assets
+      APP_TRUST_PROXY: "${APP_TRUST_PROXY:-false}"
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+    volumes:
+      - assets-data:/var/lib/rvce-events/assets
+    depends_on:
+      backend:
+        condition: service_healthy
     networks:
       - application
 
-  identity-service:
-    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-identity-service:${IMAGE_TAG}"
+  backend:
+    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-backend:${IMAGE_TAG}"
     restart: unless-stopped
     environment: &spring-service-environment
       SPRING_PROFILES_ACTIVE: production
+      SERVER_ADDRESS: 0.0.0.0
       SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/${POSTGRES_DB}"
       SPRING_DATASOURCE_USERNAME: "${POSTGRES_USER}"
       SPRING_DATASOURCE_PASSWORD: "${POSTGRES_PASSWORD}"
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - application
-
-  event-service:
-    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-event-service:${IMAGE_TAG}"
-    restart: unless-stopped
-    environment: *spring-service-environment
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - application
-
-  registration-service:
-    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-registration-service:${IMAGE_TAG}"
-    restart: unless-stopped
-    environment: *spring-service-environment
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - application
-
-  attendance-service:
-    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-attendance-service:${IMAGE_TAG}"
-    restart: unless-stopped
-    environment: *spring-service-environment
-    depends_on:
-      postgres:
-        condition: service_healthy
-    networks:
-      - application
-
-  notification-service:
-    image: "${REGISTRY}/${IMAGE_NAMESPACE}/rvce-events-notification-service:${IMAGE_TAG}"
-    restart: unless-stopped
-    environment: *spring-service-environment
+      PLATFORM_RPC_TOKEN: "${PLATFORM_RPC_TOKEN}"
+      PLATFORM_GRPC_HOST: 0.0.0.0
+      PLATFORM_GRPC_PORT: "9090"
+      APP_PUBLIC_URL: "${NEXT_PUBLIC_APP_URL:-https://events.codingclubrvce.com}"
+      APP_LEDGER_SECRET: "${APP_LEDGER_SECRET}"
+      APP_ADMIN_USERNAME: "${APP_ADMIN_USERNAME:-}"
+      APP_ADMIN_PASSWORD: "${APP_ADMIN_PASSWORD:-}"
+      APP_NOTIFICATION_ENABLED: "${APP_NOTIFICATION_ENABLED:-false}"
+      SMTP_HOST: "${SMTP_HOST:-localhost}"
+      SMTP_PORT: "${SMTP_PORT:-587}"
+      SMTP_USERNAME: "${SMTP_USERNAME:-}"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:-}"
+      SMTP_AUTH: "${SMTP_AUTH:-true}"
+      SMTP_STARTTLS: "${SMTP_STARTTLS:-true}"
+      SMTP_FROM: "${SMTP_FROM:-}"
+    expose:
+      - "9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
     depends_on:
       postgres:
         condition: service_healthy
@@ -94,3 +88,4 @@ networks:
 
 volumes:
   postgres-data:
+  assets-data:

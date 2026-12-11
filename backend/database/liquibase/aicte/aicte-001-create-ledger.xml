@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="aicte-001-create-ledger" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE aicte_point_ledger (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                user_id UUID NOT NULL REFERENCES users(id),
+                event_id UUID NOT NULL REFERENCES events(id),
+                attendance_record_id UUID NOT NULL UNIQUE REFERENCES attendance_records(id),
+                points_awarded INTEGER NOT NULL CHECK (points_awarded > 0),
+                aicte_category VARCHAR(50) NOT NULL,
+                awarded_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                verification_hash VARCHAR(64) NOT NULL UNIQUE
+                    CHECK (verification_hash ~ '^[a-f0-9]{64}$')
+            );
+            CREATE INDEX aicte_user_awarded_idx ON aicte_point_ledger(user_id, awarded_at DESC);
+            CREATE TABLE counselor_clearances (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                student_id UUID NOT NULL REFERENCES users(id),
+                counselor_id UUID NOT NULL REFERENCES users(id),
+                academic_year VARCHAR(20) NOT NULL,
+                status VARCHAR(20) NOT NULL CHECK (status IN ('CLEARED','REVOKED')),
+                cleared_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                UNIQUE(student_id, academic_year)
+            );
+            CREATE INDEX counselor_clearances_counselor_idx ON counselor_clearances(counselor_id, academic_year);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

@@ -19,7 +19,10 @@ service="$1"
 image_tag="$2"
 
 case "$service" in
-  all|frontend|identity-service|event-service|registration-service|attendance-service|notification-service) ;;
+  all|frontend|backend) ;;
+  identity-service|event-service|registration-service|attendance-service|notification-service)
+    service=backend
+    ;;
   *)
     echo "Unsupported service: $service" >&2
     exit 64

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="aicte-002-create-transcript-issuances" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE transcript_issuances (
+                hash VARCHAR(64) PRIMARY KEY CHECK (hash ~ '^[a-f0-9]{64}$'),
+                user_id UUID NOT NULL REFERENCES users(id),
+                issued_at TIMESTAMPTZ NOT NULL,
+                total_points INTEGER NOT NULL CHECK (total_points >= 0)
+            );
+            CREATE INDEX transcript_issuances_user_idx ON transcript_issuances(user_id, issued_at DESC);
+            CREATE FUNCTION reject_transcript_issuance_mutation() RETURNS trigger AS $$
+            BEGIN
+                RAISE EXCEPTION 'Transcript issuance records are immutable';
+            END;
+            $$ LANGUAGE plpgsql;
+            CREATE TRIGGER transcript_issuances_immutable
+                BEFORE UPDATE OR DELETE ON transcript_issuances
+                FOR EACH ROW EXECUTE FUNCTION reject_transcript_issuance_mutation();
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

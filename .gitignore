@@ -37,3 +37,8 @@ deploy/server.env.*
 # Local runtime data
 data/
 postgres-data/
+
+# Gradle build output and the versioned wrapper bootstrap
+.gradle/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar

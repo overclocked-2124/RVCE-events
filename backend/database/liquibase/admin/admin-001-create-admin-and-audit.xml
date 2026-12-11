@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="admin-001-create-admin-and-audit" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE admin_credentials (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                username VARCHAR(100) NOT NULL UNIQUE,
+                password_hash TEXT NOT NULL,
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+            CREATE TABLE audit_logs (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                actor_id UUID,
+                actor_type VARCHAR(30) NOT NULL,
+                action VARCHAR(120) NOT NULL,
+                target_entity_type VARCHAR(80) NOT NULL,
+                target_entity_id UUID,
+                details JSONB NOT NULL DEFAULT '{}'::jsonb,
+                ip_address INET,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+            CREATE INDEX audit_logs_created_idx ON audit_logs(created_at DESC);
+            CREATE INDEX audit_logs_target_idx ON audit_logs(target_entity_type, target_entity_id, created_at DESC);
+            CREATE TABLE event_categories (
+                slug VARCHAR(100) PRIMARY KEY,
+                name VARCHAR(120) NOT NULL UNIQUE,
+                is_active BOOLEAN NOT NULL DEFAULT TRUE
+            );
+            CREATE TABLE campus_venues (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                name VARCHAR(240) NOT NULL UNIQUE,
+                is_active BOOLEAN NOT NULL DEFAULT TRUE,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

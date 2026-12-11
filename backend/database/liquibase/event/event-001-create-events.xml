@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="event-001-create-events" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE TABLE events (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                club_id UUID NOT NULL REFERENCES clubs(id),
+                slug VARCHAR(180) NOT NULL UNIQUE,
+                title VARCHAR(240) NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                cover_image_url TEXT,
+                category VARCHAR(100) NOT NULL,
+                tags JSONB NOT NULL DEFAULT '[]'::jsonb,
+                is_published BOOLEAN NOT NULL DEFAULT FALSE,
+                registration_open BOOLEAN NOT NULL DEFAULT TRUE,
+                venue_name VARCHAR(240) NOT NULL,
+                starts_at TIMESTAMPTZ NOT NULL,
+                ends_at TIMESTAMPTZ NOT NULL,
+                registration_deadline TIMESTAMPTZ,
+                capacity INTEGER NOT NULL CHECK (capacity > 0),
+                waitlist_enabled BOOLEAN NOT NULL DEFAULT FALSE,
+                is_paid BOOLEAN NOT NULL DEFAULT FALSE,
+                fee_amount NUMERIC(10,2) NOT NULL DEFAULT 0 CHECK (fee_amount >= 0),
+                upi_id VARCHAR(200),
+                upi_qr_image_url TEXT,
+                aicte_eligible BOOLEAN NOT NULL DEFAULT FALSE,
+                aicte_points INTEGER NOT NULL DEFAULT 0 CHECK (aicte_points >= 0),
+                aicte_category VARCHAR(50),
+                attendance_required BOOLEAN NOT NULL DEFAULT FALSE,
+                scanner_username VARCHAR(100) NOT NULL DEFAULT 'scanner',
+                scanner_password_hash TEXT,
+                form_schema JSONB NOT NULL DEFAULT '{"fields":[]}'::jsonb,
+                status VARCHAR(20) NOT NULL DEFAULT 'DRAFT' CHECK (status IN ('DRAFT','PUBLISHED','CANCELLED')),
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                CONSTRAINT events_time_order CHECK (ends_at > starts_at),
+                CONSTRAINT events_aicte_requires_attendance CHECK (NOT aicte_eligible OR (attendance_required AND aicte_points > 0)),
+                CONSTRAINT events_paid_configuration CHECK (NOT is_paid OR (fee_amount > 0 AND upi_id IS NOT NULL AND upi_qr_image_url IS NOT NULL))
+            );
+            CREATE INDEX events_public_listing_idx ON events(starts_at) WHERE status='PUBLISHED' AND registration_open;
+            CREATE INDEX events_club_idx ON events(club_id, created_at DESC);
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

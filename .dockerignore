@@ -1,0 +1,12 @@
+.git
+.gradle
+**/build
+**/node_modules
+frontend/.next
+frontend/.rvce-assets
+frontend/public/storybook
+**/.env
+**/.env.*
+!**/.env.example
+deploy/server.env
+deploy/server.env.*
