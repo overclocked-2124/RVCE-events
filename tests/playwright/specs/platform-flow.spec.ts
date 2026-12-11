@@ -51,7 +51,25 @@ test("club publish → dynamic registration → manual check-in, camera QR, poin
     await clubPage.getByLabel("Password").fill(clubPassword!);
     await clubPage.getByRole("button", { name: "Sign in" }).click();
     await expect(
-      clubPage.getByRole("heading", { name: "Good afternoon" }),
+      clubPage.getByRole("heading", { name: "Club workspace" }),
+    ).toBeVisible();
+    await expect(
+      clubPage
+        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("link", { name: "Club workspace" }),
+    ).toHaveAttribute("aria-current", "page");
+    await expect(clubPage.getByLabel("Event status")).toBeVisible();
+    const profileTab = clubPage.getByRole("tab", { name: "Public profile" });
+    await clubPage.getByRole("tab", { name: "Events" }).press("ArrowRight");
+    await expect(profileTab).toBeFocused();
+    await profileTab.press("Enter");
+    await expect(profileTab).toHaveAttribute("aria-selected", "true");
+    await expect(
+      clubPage.getByRole("heading", { name: "Public club page" }),
+    ).toBeVisible();
+    await clubPage.getByRole("link", { name: "Create event" }).click();
+    await expect(
+      clubPage.getByRole("heading", { name: "Create an event" }),
     ).toBeVisible();
 
     const startsAt = futureIso();
@@ -558,6 +576,18 @@ test("a club can verify payment proof and only then issue an entry QR", async ({
     expect((await club.api.get(`${baseURL}${proof}`)).ok()).toBe(true);
     expect((await visitor.api.get(`${baseURL}${proof}`)).status()).toBe(404);
 
+    const studentPage = await student.context.newPage();
+    await studentPage.goto(`${baseURL}/my-tickets`);
+    const ticketCard = studentPage
+      .getByRole("article")
+      .filter({ hasText: event.title });
+    await expect(
+      ticketCard.getByText("Payment under review", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      ticketCard.getByRole("link", { name: "Download QR" }),
+    ).toHaveCount(0);
+
     const verified = await action<Ticket & { paymentStatus: string }>(
       club.api,
       baseURL,
@@ -573,6 +603,33 @@ test("a club can verify payment proof and only then issue an entry QR", async ({
     expect(tickets.find(({ id }) => id === registration.id)?.ticketCode).toBe(
       verified.ticketCode,
     );
+
+    await studentPage.reload();
+    await expect(
+      ticketCard.getByRole("link", { name: "Download QR" }),
+    ).toBeVisible();
+    const cancel = ticketCard.getByRole("button", {
+      name: "Cancel registration",
+    });
+    await cancel.focus();
+    await cancel.press("Enter");
+    const confirm = studentPage.getByRole("alertdialog", {
+      name: "Cancel registration?",
+    });
+    await expect(
+      confirm.getByRole("button", { name: "Keep ticket" }),
+    ).toBeFocused();
+    await studentPage.keyboard.press("Escape");
+    await expect(confirm).toBeHidden();
+    await expect(cancel).toBeFocused();
+
+    await cancel.click();
+    await confirm.getByRole("button", { name: "Cancel registration" }).click();
+    await expect(ticketCard.getByRole("status")).toHaveText("Cancelled");
+    await expect(ticketCard.getByRole("status")).toBeFocused();
+    await expect(
+      ticketCard.getByRole("link", { name: "Download QR" }),
+    ).toHaveCount(0);
   } finally {
     if (eventId)
       await action(club.api, baseURL, "club-cancel", {

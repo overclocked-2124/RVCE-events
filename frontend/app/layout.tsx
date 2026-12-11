@@ -3,7 +3,10 @@ import { Inter, Space_Grotesk } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import { getSession } from "@/src/bff/auth";
-import { SiteNavigation } from "@/src/components/site/site-navigation";
+import {
+  SiteNavigation,
+  type NavigationLink,
+} from "@/src/components/site/site-navigation";
 import { buttonVariants } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import "./globals.css";
@@ -36,7 +39,7 @@ const studentLinks = [
 ];
 const clubsLink = { href: "/clubs", label: "Clubs" };
 
-const roleLinks: Record<string, typeof studentLinks> = {
+const roleLinks: Record<string, NavigationLink[]> = {
   faculty: [
     { href: "/counselor/dashboard", label: "Counselor dashboard" },
     studentLinks[0],

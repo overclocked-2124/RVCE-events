@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { Tabs } from "@base-ui/react/tabs";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,8 +13,16 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
-import { Button } from "@/src/components/ui/button";
+import { Badge } from "@/src/components/ui/badge";
+import { Button, buttonVariants } from "@/src/components/ui/button";
+import { Input } from "@/src/components/ui/input";
+import {
+  NativeSelect,
+  NativeSelectOption,
+} from "@/src/components/ui/native-select";
+import { eventDateLabel } from "@/src/components/events/platform-event";
 import { platformFetch } from "@/src/lib/platform-api";
+import { cn } from "@/src/lib/utils";
 import { ClubProfileEditor } from "./club-profile-editor";
 
 const loginSchema = z.object({
@@ -33,16 +42,20 @@ type ClubEvent = {
   isPaid: boolean;
   registrationClosed: boolean;
 };
+const workspaceTab =
+  "relative min-h-11 px-2 text-sm font-medium text-muted-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 data-active:text-primary data-active:after:absolute data-active:after:inset-x-0 data-active:after:bottom-0 data-active:after:h-0.5 data-active:after:bg-primary";
 
 /** Club workspace shell. API routes are intentionally centralized for contract alignment. */
 export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
-  const [view, setView] = useState(initialView);
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [events, setEvents] = useState<ClubEvent[]>([]);
-  const [eventsLoading, setEventsLoading] = useState(initialView === "workspace");
+  const [eventsLoading, setEventsLoading] = useState(
+    initialView === "workspace",
+  );
   const [eventsError, setEventsError] = useState("");
   const [activeAction, setActiveAction] = useState("");
+  const [eventFilter, setEventFilter] = useState("current");
   const loadEvents = useCallback(async () => {
     setEventsLoading(true);
     setEventsError("");
@@ -57,16 +70,18 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
     }
   }, []);
   useEffect(() => {
-    if (view !== "workspace") return;
+    if (initialView !== "workspace") return;
     void platformFetch<ClubEvent[]>("club-events")
       .then((loadedEvents) => setEvents(loadedEvents))
       .catch((error: unknown) =>
         setEventsError(
-          error instanceof Error ? error.message : "Could not load club events.",
+          error instanceof Error
+            ? error.message
+            : "Could not load club events.",
         ),
       )
       .finally(() => setEventsLoading(false));
-  }, [view]);
+  }, [initialView]);
   const {
     register,
     handleSubmit,
@@ -78,11 +93,9 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
     setNotice("");
     try {
       await platformFetch("club-login", values);
-      setEventsLoading(true);
-      setView("workspace");
+      window.location.assign("/club/portal");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Sign in failed.");
-    } finally {
       setBusy(false);
     }
   }
@@ -98,6 +111,9 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
       setEvents((current) =>
         current.map((item) => (item.id === id ? event : item)),
       );
+      setNotice(
+        action === "club-publish" ? "Event published." : "Registration closed.",
+      );
     } catch (error) {
       setNotice(
         error instanceof Error
@@ -109,17 +125,12 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
     }
   }
 
-  if (view === "login")
+  if (initialView === "login")
     return (
       <main className="mx-auto grid min-h-[78vh] w-full max-w-6xl items-center gap-12 px-5 py-12 md:grid-cols-[1fr_420px] md:px-10">
         <section className="max-w-xl">
-          <p className="font-sans-editorial text-sm text-[var(--muted-foreground)]">
-            CLUB WORKSPACE
-          </p>
-          <h1 className="mt-4 font-display text-5xl leading-[1.02] sm:text-7xl">
-            Your events,
-            <br />
-            on campus.
+          <h1 className="font-display text-4xl font-semibold leading-tight tracking-tight sm:text-6xl">
+            Manage your club’s events
           </h1>
           <p className="mt-6 max-w-md text-base leading-7 text-[var(--muted-foreground)]">
             Sign in with the credentials issued to your club to manage events,
@@ -134,13 +145,15 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
           <label className="mt-7 block text-sm" htmlFor="club-user">
             Club username
           </label>
-          <input
+          <Input
             id="club-user"
             autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             aria-invalid={errors.username ? "true" : undefined}
             aria-describedby={errors.username ? "club-user-error" : undefined}
             {...register("username")}
-            className="mt-2 h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)] motion-safe:transition-colors"
+            className="mt-2 h-11 w-full"
           />
           {errors.username && (
             <p
@@ -153,14 +166,16 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
           <label className="mt-5 block text-sm" htmlFor="club-password">
             Password
           </label>
-          <input
+          <Input
             id="club-password"
             type="password"
             autoComplete="current-password"
             aria-invalid={errors.password ? "true" : undefined}
-            aria-describedby={errors.password ? "club-password-error" : undefined}
+            aria-describedby={
+              errors.password ? "club-password-error" : undefined
+            }
             {...register("password")}
-            className="mt-2 h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 outline-none focus-visible:ring-2 focus-visible:ring-[var(--foreground)] motion-safe:transition-colors"
+            className="mt-2 h-11 w-full"
           />
           {errors.password && (
             <p
@@ -199,40 +214,45 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
       </main>
     );
 
+  const visibleEvents = events.filter((event) => {
+    if (eventFilter === "all") return true;
+    if (eventFilter === "current") return event.status !== "CANCELLED";
+    return event.status === eventFilter;
+  });
+
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-5 py-8 md:px-10">
       <header className="flex flex-wrap items-end justify-between gap-5 border-b border-[var(--border)] pb-6">
         <div>
-          <p className="font-sans-editorial text-sm text-[var(--muted-foreground)]">
-            CLUB WORKSPACE
-          </p>
-          <h1 className="mt-2 font-display text-5xl">Good afternoon</h1>
-          <p className="mt-2 text-[var(--muted-foreground)]">
-            Manage your events and the people coming to them.
+          <h1 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+            Club workspace
+          </h1>
+          <p className="mt-2 text-muted-foreground">
+            Publish events and manage registration and attendance.
           </p>
         </div>
-        <Button
-          onClick={() =>
-            setNotice(
-              "Event editor will be available when the platform contract is connected.",
-            )
-          }
+        <Link
+          href="/club/events/new"
+          className={cn(buttonVariants({ size: "lg" }), "min-h-11 gap-2")}
         >
-          <Plus /> Create event
-        </Button>
+          <Plus aria-hidden="true" /> Create event
+        </Link>
       </header>
       {notice && (
-        <p role="status" className="mt-4 text-sm">
+        <p
+          role="status"
+          className="motion-confirm mt-4 rounded-lg border border-border bg-card px-4 py-3 text-sm"
+        >
           {notice}
         </p>
       )}
-      <section
-        className="mt-8 grid gap-5 border-y border-[var(--border)] py-5 sm:grid-cols-3"
+      <dl
+        className="mt-5 grid grid-cols-3 gap-3 rounded-xl border border-border bg-card px-4 py-4 sm:gap-5 sm:px-6"
         aria-label="Club activity"
       >
         <Metric
           icon={<CalendarDays />}
-          label="Events"
+          label="All events"
           value={eventsLoading ? "—" : String(events.length)}
         />
         <Metric
@@ -255,107 +275,182 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
               : String(events.filter((event) => event.isPaid).length)
           }
         />
-      </section>
-      <ClubProfileEditor />
-      <section className="mt-10">
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-3xl">Your events</h2>
-        </div>
-        <p
-          role="status"
-          className="sr-only"
-          aria-live="polite"
-          aria-atomic="true"
+      </dl>
+      <Tabs.Root defaultValue="events" className="mt-6">
+        <Tabs.List
+          aria-label="Workspace sections"
+          className="flex gap-4 border-b border-border"
         >
-          {eventsLoading ? "Loading events…" : ""}
-        </p>
-        {eventsLoading ? (
-          <div
-            aria-hidden="true"
-            className="mt-4 border-y border-[var(--border)] py-6 text-sm text-[var(--muted-foreground)]"
+          <Tabs.Tab className={workspaceTab} value="events">
+            Events
+          </Tabs.Tab>
+          <Tabs.Tab className={workspaceTab} value="profile">
+            Public profile
+          </Tabs.Tab>
+        </Tabs.List>
+        <Tabs.Panel
+          value="events"
+          keepMounted
+          className="pt-5 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 className="font-display text-2xl font-semibold tracking-tight">
+              Your events
+            </h2>
+            {events.length > 0 && (
+              <label className="grid gap-1 text-xs text-muted-foreground">
+                Event status
+                <NativeSelect
+                  value={eventFilter}
+                  onChange={(event) => setEventFilter(event.target.value)}
+                  className="[&>select]:h-10 [&>select]:bg-card"
+                >
+                  <NativeSelectOption value="current">
+                    Published and draft
+                  </NativeSelectOption>
+                  <NativeSelectOption value="all">
+                    All events
+                  </NativeSelectOption>
+                  <NativeSelectOption value="DRAFT">Drafts</NativeSelectOption>
+                  <NativeSelectOption value="PUBLISHED">
+                    Published
+                  </NativeSelectOption>
+                  <NativeSelectOption value="CANCELLED">
+                    Cancelled
+                  </NativeSelectOption>
+                </NativeSelect>
+              </label>
+            )}
+          </div>
+          <p
+            role="status"
+            className="sr-only"
+            aria-live="polite"
+            aria-atomic="true"
           >
-            Loading events…
-          </div>
-        ) : eventsError ? (
-          <div
-            className="mt-4 flex flex-wrap items-center justify-between gap-4 border border-[var(--feedback-error)] bg-[var(--surface-panel)] p-5"
-            role="alert"
-          >
-            <p className="text-sm">{eventsError}</p>
-            <Button
-              variant="outline"
-              onClick={() => void loadEvents()}
-              isLoading={eventsLoading}
+            {eventsLoading ? "Loading events…" : ""}
+          </p>
+          {eventsLoading ? (
+            <div
+              aria-hidden="true"
+              className="mt-4 border-y border-[var(--border)] py-6 text-sm text-[var(--muted-foreground)]"
             >
-              Try again
-            </Button>
-          </div>
-        ) : events.length === 0 ? (
-          <div className="mt-4 border border-[var(--border)] bg-[var(--surface-panel)] p-7">
-            <p className="text-lg">No events yet</p>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
-              Start with a draft, add your registration questions and publish
-              when it is ready.
-            </p>
-            <Link
-              href="/club/events/new"
-              className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-colors"
+              Loading events…
+            </div>
+          ) : eventsError ? (
+            <div
+              className="mt-4 flex flex-wrap items-center justify-between gap-4 border border-[var(--feedback-error)] bg-[var(--surface-panel)] p-5"
+              role="alert"
             >
-              Open event editor <ArrowUpRight size={16} />
-            </Link>
-          </div>
-        ) : (
-          <ul className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
-            {events.map((event) => (
-              <li
-                key={event.id}
-                className="grid gap-4 py-5 sm:grid-cols-[1fr_auto] sm:items-center"
+              <p className="text-sm">{eventsError}</p>
+              <Button
+                variant="outline"
+                onClick={() => void loadEvents()}
+                isLoading={eventsLoading}
               >
-                <div>
-                  <p className="font-display text-2xl">{event.title}</p>
-                  <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                    {new Date(event.startTime).toLocaleString()} ·{" "}
-                    {event.venueName} · {event.registeredCount} registered
-                  </p>
-                  <p className="mt-2 font-sans-editorial text-xs">
-                    {event.status}
-                    {event.registrationClosed ? " · REGISTRATION CLOSED" : ""}
-                    {event.isPaid ? " · PAID" : " · FREE"}
-                  </p>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <Link
-                    href={`/club/events/${event.id}`}
-                    className="inline-flex min-h-10 items-center rounded-md border border-[var(--border)] px-3 text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-colors"
-                  >
-                    Manage
-                  </Link>
-                  {event.status === "DRAFT" && (
-                    <Button
-                      size="sm"
-                      isLoading={activeAction === `club-publish:${event.id}`}
-                      onClick={() => eventAction("club-publish", event.id)}
+                Try again
+              </Button>
+            </div>
+          ) : events.length === 0 ? (
+            <div className="mt-4 border border-[var(--border)] bg-[var(--surface-panel)] p-7">
+              <p className="text-lg">No events yet</p>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
+                Start with a draft, add your registration questions and publish
+                when it is ready.
+              </p>
+              <Link
+                href="/club/events/new"
+                className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring motion-safe:transition-colors"
+              >
+                Open event editor <ArrowUpRight aria-hidden="true" size={16} />
+              </Link>
+            </div>
+          ) : visibleEvents.length === 0 ? (
+            <p
+              role="status"
+              className="mt-4 border-y border-border py-6 text-sm text-muted-foreground"
+            >
+              No events match this status.
+            </p>
+          ) : (
+            <ul className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+              {visibleEvents.map((event) => (
+                <li
+                  key={event.id}
+                  className="grid gap-4 py-5 sm:grid-cols-[1fr_auto] sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <h3 className="wrap-anywhere font-display text-xl font-semibold">
+                      {event.title}
+                    </h3>
+                    <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">
+                      {eventDateLabel(event.startTime)} · {event.venueName} ·{" "}
+                      {event.registeredCount} registered
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <Badge variant="secondary" className="rounded-md">
+                        {event.status === "DRAFT"
+                          ? "Draft"
+                          : event.status === "CANCELLED"
+                            ? "Cancelled"
+                            : event.registrationClosed
+                              ? "Registration closed"
+                              : "Published"}
+                      </Badge>
+                      {event.isPaid && (
+                        <Badge variant="outline" className="rounded-md">
+                          Paid entry
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={`/club/events/${event.id}`}
+                      aria-label={`Manage ${event.title}`}
+                      className={cn(
+                        buttonVariants({ variant: "outline" }),
+                        "min-h-11 px-3",
+                      )}
                     >
-                      Publish
-                    </Button>
-                  )}
-                  {event.status === "PUBLISHED" &&
-                    !event.registrationClosed && (
+                      Manage
+                    </Link>
+                    {event.status === "DRAFT" && (
                       <Button
                         size="sm"
-                        variant="outline"
-                        isLoading={activeAction === `club-close:${event.id}`}
-                        onClick={() => eventAction("club-close", event.id)}
+                        className="min-h-11 px-3"
+                        isLoading={activeAction === `club-publish:${event.id}`}
+                        onClick={() => eventAction("club-publish", event.id)}
                       >
-                        Close registration
+                        Publish
                       </Button>
                     )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+                    {event.status === "PUBLISHED" &&
+                      !event.registrationClosed && (
+                        <Button
+                          size="sm"
+                          className="min-h-11 px-3"
+                          variant="outline"
+                          isLoading={activeAction === `club-close:${event.id}`}
+                          onClick={() => eventAction("club-close", event.id)}
+                        >
+                          Close registration
+                        </Button>
+                      )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Tabs.Panel>
+        <Tabs.Panel
+          value="profile"
+          keepMounted
+          className="focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          <ClubProfileEditor />
+        </Tabs.Panel>
+      </Tabs.Root>
     </main>
   );
 }
@@ -370,13 +465,18 @@ function Metric({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-4 border-l-2 border-[var(--foreground)] pl-4 py-2">
-      <span className="text-[var(--muted-foreground)]">{icon}</span>
+    <div className="flex min-w-0 items-center gap-3 px-1 sm:px-3">
+      <span
+        aria-hidden="true"
+        className="hidden text-muted-foreground md:block"
+      >
+        {icon}
+      </span>
       <div>
-        <p className="font-sans-editorial text-xs text-[var(--muted-foreground)]">
-          {label}
-        </p>
-        <p className="mt-1 text-2xl tabular-nums">{value}</p>
+        <dt className="text-xs text-muted-foreground">{label}</dt>
+        <dd className="mt-1 font-display text-2xl font-semibold tabular-nums">
+          {value}
+        </dd>
       </div>
     </div>
   );

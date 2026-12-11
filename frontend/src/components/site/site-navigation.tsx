@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/src/lib/utils";
 
-type NavigationLink = { href: string; label: string; section?: string };
+export type NavigationLink = { href: string; label: string; section?: string };
 
 /** Shows the active section immediately on public and workspace routes. */
 export function SiteNavigation({
