@@ -23,20 +23,17 @@ export default async function EventOpenGraphImage({
     { slug },
     { user: null },
   );
-  const logo = await readFile(
-    path.join(process.cwd(), "public/logos/rvce_logo_blush.png"),
-  )
-    .then((buffer) => `data:image/png;base64,${buffer.toString("base64")}`)
-    .catch(() => null);
-
-  // ImageResponse runs without a browser CSS cascade.
-  const brand = await readFile(
-    path.join(process.cwd(), "public/brand.css"),
-    "utf8",
-  );
-  const cobalt = brand.match(/--bg-cobalt:\s*(#[0-9a-f]{6})/i)?.[1];
-  const blush = brand.match(/--text-blush:\s*(#[0-9a-f]{6})/i)?.[1];
-  if (!cobalt || !blush) throw new Error("The RVCE brand colors are missing.");
+  const [logo, brand] = await Promise.all([
+    readFile(path.join(process.cwd(), "public/logos/rvce_logo_white.png"))
+      .then((buffer) => `data:image/png;base64,${buffer.toString("base64")}`)
+      .catch(() => null),
+    readFile(path.join(process.cwd(), "public/brand.css"), "utf8"),
+  ]);
+  // ImageResponse runs without the browser CSS cascade.
+  const pine = brand.match(/--primary:\s*(#[0-9a-f]{6})/i)?.[1];
+  const paper = brand.match(/--primary-foreground:\s*(#[0-9a-f]{6})/i)?.[1];
+  const marker = brand.match(/--marker:\s*(#[0-9a-f]{6})/i)?.[1];
+  if (!pine || !paper || !marker) throw new Error("The RVCE brand colors are missing.");
   const date = eventDateLabel(event.startTime, { dateStyle: "full" });
   const fee = event.isPaid ? `₹${event.feeAmount}` : "Free entry";
 
@@ -46,8 +43,8 @@ export default async function EventOpenGraphImage({
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: cobalt,
-        color: blush,
+        background: pine,
+        color: paper,
         width: "100%",
         height: "100%",
         padding: 64,
@@ -79,7 +76,7 @@ export default async function EventOpenGraphImage({
           justifyContent: "space-between",
           alignItems: "center",
           gap: 40,
-          borderTop: `2px solid ${blush}`,
+          borderTop: `2px solid ${marker}`,
           paddingTop: 24,
           fontSize: 27,
         }}
@@ -87,7 +84,7 @@ export default async function EventOpenGraphImage({
         <span>
           {date} · {event.venueName}
         </span>
-        <span style={{ whiteSpace: "nowrap" }}>{fee}</span>
+        <span style={{ whiteSpace: "nowrap", color: marker }}>{fee}</span>
       </div>
     </div>,
     size,

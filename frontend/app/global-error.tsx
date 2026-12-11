@@ -19,7 +19,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="antialiased bg-[var(--bg-cobalt)] text-[var(--text-blush)] min-h-dvh">
+      <body className="antialiased bg-[var(--background)] text-[var(--foreground)] min-h-dvh">
         <ErrorView error={error} reset={reset} homeHref="/" />
       </body>
     </html>

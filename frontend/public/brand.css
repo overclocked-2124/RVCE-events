@@ -1,4 +1,65 @@
+/* Campus Field Notes. Keep product colors here so the app and previews share them. */
 :root {
-  --bg-cobalt: #4a32f9;
-  --text-blush: #fdcdd7;
+  --background: #f3f4eb;
+  --foreground: #1c2d25;
+  --surface-panel: #fcfdf7;
+  --surface-accent: #e1e8db;
+  --surface-subtle: #e9eee4;
+  --surface-hover: #dce7dc;
+  --muted-foreground: #485a50;
+  --border: #cbd5c9;
+  --border-strong: #839488;
+  --input: #788a7d;
+  --ring: #35694e;
+  --primary: #214b3b;
+  --primary-foreground: #f8fbf1;
+  --primary-hover: #17382c;
+  --marker: #f1c47e;
+  --marker-foreground: #382b19;
+  --feedback-success: #256440;
+  --feedback-warning: #815715;
+  --feedback-error: #a1322d;
+  --border-error: #b74c43;
+  --overlay: rgb(20 39 30 / 62%);
+  --chart-1: #35694e;
+  --chart-2: #a67326;
+  --chart-3: #607b46;
+  --chart-4: #386a78;
+  --chart-5: #a94b42;
+  --leaderboard-gold: #b58027;
+  --leaderboard-silver: #677c79;
+  --leaderboard-bronze: #99603c;
+
+  --motion-press: 120ms;
+  --motion-state: 180ms;
+  --motion-panel: 220ms;
+  --ease-settle: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #142820;
+  --foreground: #f0f5e9;
+  --surface-panel: #1b3529;
+  --surface-accent: #264639;
+  --surface-subtle: #223d32;
+  --surface-hover: #2d4d3f;
+  --muted-foreground: #b8ccbf;
+  --border: #405e50;
+  --border-strong: #7c9b89;
+  --input: #789887;
+  --ring: #a8d0b4;
+  --primary: #d2e9cb;
+  --primary-foreground: #183023;
+  --primary-hover: #bdddba;
+  --feedback-success: #b8e8c4;
+  --feedback-warning: #f2ca81;
+  --feedback-error: #ffc0b4;
+  --border-error: #d37a6b;
+  --overlay: rgb(7 22 16 / 76%);
+  --chart-1: #a8d0b4;
+  --chart-2: #e0ac60;
+  --chart-3: #a5b97b;
+  --chart-4: #94c6d0;
+  --chart-5: #e6a599;
 }

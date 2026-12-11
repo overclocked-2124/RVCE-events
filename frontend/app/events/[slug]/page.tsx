@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- event posters are organizer supplied media URLs. */
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -13,6 +14,9 @@ import {
 } from "lucide-react";
 import { EventShareButton } from "@/src/components/events/event-share-button";
 import { EventAgenda } from "@/src/components/events/event-agenda";
+import { Badge } from "@/src/components/ui/badge";
+import { buttonVariants } from "@/src/components/ui/button";
+import { cn } from "@/src/lib/utils";
 import {
   eventDateLabel,
   eventDateRangeLabel,
@@ -25,9 +29,9 @@ import { PlatformApiError } from "@/src/lib/platform-api";
 
 type Props = { params: Promise<{ slug: string }> };
 
-async function getEvent(slug: string) {
-  return platformCall<PlatformEvent>("event-detail", { slug });
-}
+const getEvent = cache((slug: string) =>
+  platformCall<PlatformEvent>("event-detail", { slug }),
+);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -39,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   const description = event.description.slice(0, 160);
   return {
-    title: `${event.title} — RVCE Events`,
+    title: event.title,
     description,
     openGraph: {
       type: "article",
@@ -67,10 +71,12 @@ export default async function EventPage({ params }: Props) {
   } catch (error) {
     if (error instanceof PlatformApiError && error.status === 404) notFound();
     return (
-      <main className="min-h-[60vh] bg-[var(--bg-cobalt)] px-4 py-16 text-[var(--text-blush)] sm:px-8">
-        <section className="mx-auto max-w-3xl border-y border-[var(--border-blush)] py-8">
-          <h1 className="font-aalto text-4xl">Event details are unavailable</h1>
-          <p className="mt-3 text-sm leading-6 text-[var(--text-blush-muted)]">
+      <main className="min-h-[60vh] bg-[var(--background)] px-4 py-16 text-[var(--foreground)] sm:px-8">
+        <section className="mx-auto max-w-3xl border-y border-[var(--border)] py-8">
+          <h1 className="font-display text-4xl">
+            Event details are unavailable
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
             We could not load this event just now. Try again in a little while.
           </p>
           <Link
@@ -98,100 +104,64 @@ export default async function EventPage({ params }: Props) {
         : "Registration closed";
 
   return (
-    <main className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-8 sm:pt-10 lg:px-12">
         <Link
           href="/events"
-          className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--text-blush-muted)] hover:text-[var(--text-blush)]"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           All events
         </Link>
-        <article className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.45fr)_minmax(18rem,0.55fr)] lg:gap-12">
-          <div>
-            <div className="relative aspect-[16/9] overflow-hidden border border-[var(--border-blush)] bg-[var(--surface-dark)]">
-              {event.coverImageUrl ? (
-                <img
-                  src={event.coverImageUrl}
-                  alt={`${event.title} event poster`}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="grid h-full content-center gap-3 bg-[var(--surface-dark-raised)] p-5 pb-14 sm:p-8 sm:pb-14">
-                  <p className="font-aalto text-4xl leading-none sm:text-6xl">
-                    {eventDates}
-                  </p>
-                  <p className="max-w-xl text-sm text-[var(--text-blush-muted)]">
-                    {eventTimeLabel(event.startTime)} · {event.venueName}
-                  </p>
-                </div>
-              )}
-              <p className="absolute bottom-3 left-3 border border-[var(--border-blush-strong)] bg-[var(--bg-cobalt)] px-3 py-2 font-[var(--font-space-grotesk)] text-sm">
-                {event.category}
-              </p>
-            </div>
-            <header className="mt-7 border-b border-[var(--border-blush)] pb-7">
-              <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
-                Hosted by{" "}
-                {event.clubSlug ? (
-                  <Link
-                    className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
-                    href={`/clubs/${event.clubSlug}`}
-                  >
-                    {event.clubName}
-                  </Link>
-                ) : (
-                  event.clubName
-                )}
-              </p>
-              <h1 className="mt-3 max-w-4xl font-aalto text-6xl leading-[0.88] sm:text-7xl lg:text-8xl">
-                {event.title}
-              </h1>
-              {event.aicteEligible && (
-                <p className="mt-5 inline-flex items-center gap-2 text-sm">
-                  <Sparkles aria-hidden="true" className="size-4" />
-                  {event.aictePoints} AICTE activity points
-                </p>
-              )}
-            </header>
-            <section aria-labelledby="about-event" className="py-7">
-              <h2 id="about-event" className="font-aalto text-3xl sm:text-4xl">
-                About this event
-              </h2>
-              <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-[var(--text-blush-muted)] sm:text-base">
-                {event.description}
-              </p>
-            </section>
-            {event.agenda && <EventAgenda sessions={event.agenda} />}
-            {event.tags.length > 0 && (
-              <ul
-                aria-label="Event topics"
-                className="flex flex-wrap gap-2 border-t border-[var(--border-blush)] pt-5"
+        <article className="mt-5 grid items-start gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,24rem)] lg:grid-rows-[auto_1fr] lg:gap-y-8">
+          <header className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge
+                variant="secondary"
+                className="h-auto min-h-6 wrap-anywhere whitespace-normal rounded-md px-2.5 py-1"
               >
-                {event.tags.map((tag) => (
-                  <li
-                    key={tag}
-                    className="border border-[var(--border-blush)] px-3 py-1.5 font-[var(--font-space-grotesk)] text-xs"
-                  >
-                    {tag}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+                {event.category}
+              </Badge>
+              {event.aicteEligible && (
+                <Badge
+                  variant="outline"
+                  className="min-h-6 rounded-md border-border bg-card px-2.5 text-primary"
+                >
+                  <Sparkles aria-hidden="true" className="size-3.5" />
+                  {event.aictePoints} AICTE activity points
+                </Badge>
+              )}
+            </div>
+            <h1 className="mt-4 max-w-[20ch] wrap-anywhere font-display text-[clamp(2.5rem,5.7vw,5rem)] font-semibold leading-[1.02] tracking-[-0.04em]">
+              {event.title}
+            </h1>
+            <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+              Hosted by{" "}
+              {event.clubSlug ? (
+                <Link
+                  className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  href={`/clubs/${event.clubSlug}`}
+                >
+                  {event.clubName}
+                </Link>
+              ) : (
+                event.clubName
+              )}
+            </p>
+          </header>
 
           <aside
             aria-label="Event information"
-            className="self-start border-y border-[var(--border-blush)] py-5 lg:sticky lg:top-6 lg:border lg:p-6"
+            className="min-w-0 self-start rounded-2xl border border-border bg-card p-4 sm:p-6 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:row-span-2"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-xs text-[var(--text-blush-muted)]">Entry</p>
+                <p className="text-xs text-[var(--muted-foreground)]">Entry</p>
                 <p className="mt-1 font-[var(--font-space-grotesk)] text-2xl font-semibold tabular-nums">
                   {event.isPaid ? `₹${event.feeAmount}` : "Free"}
                 </p>
               </div>
-              <span className="inline-flex items-center gap-2 text-right text-xs text-[var(--text-blush-muted)]">
+              <span className="inline-flex items-center gap-2 text-right text-xs text-[var(--muted-foreground)]">
                 <span
                   aria-hidden="true"
                   className={`size-2 rounded-full ${open ? "bg-[var(--feedback-success)]" : "bg-[var(--feedback-warning)]"}`}
@@ -199,26 +169,26 @@ export default async function EventPage({ params }: Props) {
                 {openText}
               </span>
             </div>
-            <dl className="mt-6 space-y-5 border-y border-[var(--border-blush)] py-5 text-sm">
+            <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 border-y border-border py-4 text-sm sm:gap-5">
               <div className="flex gap-3">
                 <CalendarDays
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Date
                   </dt>
-                  <dd className="mt-1">{eventDates}</dd>
+                  <dd className="mt-1 wrap-anywhere">{eventDates}</dd>
                 </div>
               </div>
               <div className="flex gap-3">
                 <Clock3
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Time
                   </dt>
                   <dd className="mt-1">
@@ -230,22 +200,22 @@ export default async function EventPage({ params }: Props) {
               <div className="flex gap-3">
                 <MapPin
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Where
                   </dt>
-                  <dd className="mt-1">{event.venueName}</dd>
+                  <dd className="mt-1 wrap-anywhere">{event.venueName}</dd>
                 </div>
               </div>
               <div className="flex gap-3">
                 <Users
                   aria-hidden="true"
-                  className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Places
                   </dt>
                   <dd className="mt-1">
@@ -256,32 +226,34 @@ export default async function EventPage({ params }: Props) {
                 </div>
               </div>
             </dl>
-            {open ? (
+            {open && (
               <Link
                 href={`/events/${event.slug}/register`}
-                className="mt-5 flex min-h-12 items-center justify-center gap-2 bg-[var(--text-blush)] px-4 text-sm font-semibold text-[var(--bg-cobalt)] hover:bg-[var(--text-blush-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cobalt)]"
+                className={cn(
+                  buttonVariants({ size: "hero" }),
+                  "mt-5 w-full px-4 text-sm",
+                )}
               >
                 {seatsLeft === 0
                   ? "Join the waitlist"
                   : "Register for this event"}{" "}
                 <ArrowRight aria-hidden="true" className="size-4" />
               </Link>
-            ) : (
-              <p className="mt-5 border border-[var(--border-blush)] px-4 py-3 text-center text-sm text-[var(--text-blush-muted)]">
-                {openText}
-              </p>
             )}
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
               <a
                 href={`/events/${event.slug}/calendar`}
-                className="inline-flex min-h-11 items-center justify-center border border-[var(--border-blush)] px-3 text-sm hover:border-[var(--border-blush-strong)]"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "min-h-11 px-3",
+                )}
               >
                 Add to calendar (.ics)
               </a>
               <EventShareButton title={event.title} />
             </div>
-            {event.registrationDeadline && (
-              <p className="mt-4 text-xs leading-5 text-[var(--text-blush-muted)]">
+            {open && event.registrationDeadline && (
+              <p className="mt-4 text-xs leading-5 text-[var(--muted-foreground)]">
                 Registration closes{" "}
                 {eventDateLabel(event.registrationDeadline, {
                   dateStyle: "medium",
@@ -291,8 +263,52 @@ export default async function EventPage({ params }: Props) {
               </p>
             )}
           </aside>
+
+          <div className="min-w-0 lg:col-start-1">
+            {event.coverImageUrl && (
+              <div className="mb-6 overflow-hidden rounded-2xl border border-border bg-card">
+                <img
+                  src={event.coverImageUrl}
+                  alt={`Poster for ${event.title}`}
+                  width={960}
+                  height={540}
+                  className="aspect-video h-auto w-full object-cover"
+                />
+              </div>
+            )}
+            <section
+              aria-labelledby="about-event"
+              className="border-t border-border pb-7 pt-6"
+            >
+              <h2
+                id="about-event"
+                className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+              >
+                About this event
+              </h2>
+              <p className="mt-4 max-w-3xl whitespace-pre-line text-sm leading-7 text-[var(--muted-foreground)] sm:text-base">
+                {event.description}
+              </p>
+            </section>
+            {event.agenda && <EventAgenda sessions={event.agenda} />}
+            {event.tags.length > 0 && (
+              <ul
+                aria-label="Event topics"
+                className="flex flex-wrap gap-2 border-t border-[var(--border)] pt-5"
+              >
+                {event.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="border border-[var(--border)] px-3 py-1.5 font-[var(--font-space-grotesk)] text-xs"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </article>
-        <footer className="mt-12 border-t border-[var(--border-blush)] pt-5 text-xs text-[var(--text-blush-muted)]">
+        <footer className="mt-12 border-t border-[var(--border)] pt-5 text-xs text-[var(--muted-foreground)]">
           Event details are provided by {event.clubName}. Times shown in India
           Standard Time.
         </footer>

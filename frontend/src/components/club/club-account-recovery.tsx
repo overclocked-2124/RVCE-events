@@ -48,7 +48,7 @@ function RequestLinkForm() {
   return (
     <form
       onSubmit={submit}
-      className="border border-[var(--border-blush)] bg-[var(--surface-dark)] p-6 sm:p-8"
+      className="border border-[var(--border)] bg-[var(--surface-panel)] p-6 sm:p-8"
     >
       <label htmlFor="recovery-email" className="block text-sm">
         Recovery email
@@ -119,7 +119,7 @@ function ResetPasswordForm({ token }: { token: string }) {
   return (
     <form
       onSubmit={submit}
-      className="space-y-4 border border-[var(--border-blush)] bg-[var(--surface-dark)] p-6 sm:p-8"
+      className="space-y-4 border border-[var(--border)] bg-[var(--surface-panel)] p-6 sm:p-8"
     >
       <label className="block text-sm">
         New password
@@ -179,10 +179,10 @@ export function ClubAccountRecovery({
   return (
     <main className="mx-auto grid min-h-[65vh] max-w-5xl items-center gap-8 px-5 py-12 md:grid-cols-[1fr_420px] md:gap-12">
       <div>
-        <h1 className="font-aalto text-5xl sm:text-6xl">
+        <h1 className="font-display text-5xl sm:text-6xl">
           {mode === "recover" ? "Recover club access" : "Choose a new password"}
         </h1>
-        <p className="mt-5 max-w-md leading-7 text-[var(--text-blush-muted)]">
+        <p className="mt-5 max-w-md leading-7 text-[var(--muted-foreground)]">
           {mode === "recover"
             ? "Enter the recovery email registered to your club."
             : "Set a password with at least 12 characters. Each recovery link works once."}

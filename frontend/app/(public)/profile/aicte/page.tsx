@@ -38,23 +38,23 @@ export default async function AicteProfilePage() {
         ? loadError.message
         : "Your activity record is temporarily unavailable. Please try again.";
     return (
-      <main className="min-h-screen bg-[var(--bg-cobalt)] px-4 py-16 text-[var(--text-blush)] sm:px-6">
+      <main className="min-h-screen bg-[var(--background)] px-4 py-16 text-[var(--foreground)] sm:px-6">
         <section className="mx-auto max-w-2xl">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-[var(--text-blush-muted)] underline-offset-4 hover:text-[var(--text-blush)] hover:underline"
+            className="inline-flex items-center gap-2 text-sm text-[var(--muted-foreground)] underline-offset-4 hover:text-[var(--foreground)] hover:underline"
           >
             <ArrowLeft aria-hidden="true" className="size-4" /> RVCE Events
           </Link>
-          <h1 className="mt-12 font-aalto text-4xl">
+          <h1 className="mt-12 font-display text-4xl">
             Activity record unavailable
           </h1>
-          <p className="mt-4 max-w-lg text-sm leading-6 text-[var(--text-blush-muted)]">
+          <p className="mt-4 max-w-lg text-sm leading-6 text-[var(--muted-foreground)]">
             {message}
           </p>
           <Link
             href="/profile/aicte"
-            className="mt-6 inline-flex items-center gap-2 text-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
+            className="mt-6 inline-flex items-center gap-2 text-sm underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
           >
             <RefreshCw aria-hidden="true" className="size-4" /> Try again
           </Link>

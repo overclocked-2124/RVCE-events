@@ -30,15 +30,15 @@ function rankClass(rank: number) {
   if (rank === 1) return "border-[var(--leaderboard-gold)] text-[var(--leaderboard-gold)]";
   if (rank === 2) return "border-[var(--leaderboard-silver)] text-[var(--leaderboard-silver)]";
   if (rank === 3) return "border-[var(--leaderboard-bronze)] text-[var(--leaderboard-bronze)]";
-  if (rank <= 10) return "border-[var(--border-blush-strong)] text-[var(--text-blush)]";
-  return "border-[var(--border-blush)] text-[var(--text-blush-muted)]";
+  if (rank <= 10) return "border-[var(--border-strong)] text-[var(--foreground)]";
+  return "border-[var(--border)] text-[var(--muted-foreground)]";
 }
 
 function StudentIdentity({ student }: { student: StudentLeaderboardRecord }) {
   return (
     <div>
-      <p className="font-bold text-[var(--text-blush)]">{student.name}</p>
-      <p className="mt-1 font-sans-editorial text-[0.65rem] uppercase text-[var(--text-blush-muted)]">{student.usn}</p>
+      <p className="font-bold text-[var(--foreground)]">{student.name}</p>
+      <p className="mt-1 font-sans-editorial text-[0.65rem] uppercase text-[var(--muted-foreground)]">{student.usn}</p>
     </div>
   );
 }
@@ -66,22 +66,22 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
 
   return (
     <section className={cn("space-y-5", className)}>
-      <div className="rounded-lg border border-[var(--border-blush)] bg-[var(--surface-blush-subtle)] p-4">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <label className="relative block flex-1">
             <span className="sr-only">Search by student name or USN</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--text-blush-muted)]" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--muted-foreground)]" aria-hidden="true" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search name or USN"
-              className="h-12 w-full rounded-lg border border-[var(--border-blush)] bg-[color-mix(in_srgb,var(--surface-dark)_70%,transparent)] pl-10 pr-11 text-sm text-[var(--text-blush)] outline-none placeholder:text-[var(--text-blush-muted)] focus:border-[var(--border-blush-strong)] focus:ring-2 focus:ring-[var(--border-blush)]"
+              className="h-12 w-full rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-panel)_70%,transparent)] pl-10 pr-11 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--border-strong)] focus:ring-2 focus:ring-[var(--border)]"
             />
             {query.length > 0 && (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--text-blush-muted)] hover:bg-[var(--surface-blush-subtle)] hover:text-[var(--text-blush)]"
+                className="absolute right-3 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-[var(--muted-foreground)] hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]"
                 aria-label="Clear search"
               >
                 <X className="size-4" aria-hidden="true" />
@@ -98,8 +98,8 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
                 className={cn(
                   "h-9 rounded-full border px-3 text-xs font-bold uppercase tracking-[0.14em] transition",
                   department === item
-                    ? "border-[var(--border-blush-strong)] bg-[var(--text-blush)] text-[var(--bg-cobalt)]"
-                    : "border-[var(--border-blush)] text-[var(--text-blush-muted)] hover:border-[var(--border-blush-strong)] hover:text-[var(--text-blush)]",
+                    ? "border-[var(--border-strong)] bg-primary text-primary-foreground"
+                    : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--border-strong)] hover:text-[var(--foreground)]",
                 )}
               >
                 {item}
@@ -110,10 +110,10 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
       </div>
 
       {highlightedStudent && (
-        <article className="rounded-lg border border-[var(--border-blush-strong)] bg-[var(--text-blush)] p-4 text-[var(--bg-cobalt)]">
+        <article className="rounded-lg border border-[var(--border-strong)] bg-primary p-4 text-primary-foreground">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <div className="flex size-11 items-center justify-center rounded-full border border-[var(--bg-cobalt)]">
+              <div className="flex size-11 items-center justify-center rounded-full border border-[var(--background)]">
                 <Award className="size-5" aria-hidden="true" />
               </div>
               <div>
@@ -125,16 +125,16 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
               </div>
             </div>
             <div className="text-left sm:text-right">
-              <p className="font-aalto text-5xl">{highlightedStudent.points}</p>
+              <p className="font-display text-5xl">{highlightedStudent.points}</p>
               <p className="text-xs font-black uppercase tracking-[0.16em]">AICTE points</p>
             </div>
           </div>
         </article>
       )}
 
-      <div className="hidden overflow-hidden rounded-lg border border-[var(--border-blush)] lg:block">
+      <div className="hidden overflow-hidden rounded-lg border border-[var(--border)] lg:block">
         <table className="w-full border-collapse text-left">
-          <thead className="bg-[var(--surface-blush-subtle)] text-xs uppercase tracking-[0.14em] text-[var(--text-blush-muted)]">
+          <thead className="bg-[var(--surface-subtle)] text-xs uppercase tracking-[0.14em] text-[var(--muted-foreground)]">
             <tr>
               <th className="px-4 py-3">Rank</th>
               <th className="px-4 py-3">Student</th>
@@ -144,7 +144,7 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
           </thead>
           <tbody>
             {filteredStudents.map((student) => (
-              <tr key={student.usn} className="border-t border-[var(--border-blush)] bg-[color-mix(in_srgb,var(--surface-dark)_42%,transparent)]">
+              <tr key={student.usn} className="border-t border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-panel)_42%,transparent)]">
                 <td className="px-4 py-4">
                   <span className={cn("inline-flex h-9 min-w-9 items-center justify-center gap-1 rounded-full border px-2 text-sm font-black", rankClass(student.rank))}>
                     {student.rank <= 3 && <Medal className="size-4" aria-hidden="true" />}
@@ -155,12 +155,12 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
                   <StudentIdentity student={student} />
                 </td>
                 <td className="px-4 py-4">
-                  <span className="rounded-full border border-[var(--border-blush)] px-3 py-1 text-xs font-bold text-[var(--text-blush)]">
+                  <span className="rounded-full border border-[var(--border)] px-3 py-1 text-xs font-bold text-[var(--foreground)]">
                     {student.department}
                   </span>
                 </td>
                 <td className="px-4 py-4">
-                  <div className="flex items-center gap-2 font-black text-[var(--text-blush)]">
+                  <div className="flex items-center gap-2 font-black text-[var(--foreground)]">
                     <TrendingUp className="size-4" aria-hidden="true" />
                     {student.points} Pts
                   </div>
@@ -173,7 +173,7 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
 
       <div className="grid gap-3 lg:hidden">
         {filteredStudents.map((student) => (
-          <article key={student.usn} className="rounded-lg border border-[var(--border-blush)] bg-[color-mix(in_srgb,var(--surface-dark)_48%,transparent)] p-4">
+          <article key={student.usn} className="rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--surface-panel)_48%,transparent)] p-4">
             <div className="flex items-start justify-between gap-3">
               <StudentIdentity student={student} />
               <span className={cn("inline-flex h-9 min-w-9 items-center justify-center rounded-full border px-2 text-sm font-black", rankClass(student.rank))}>
@@ -182,11 +182,11 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 text-sm">
               <div>
-                <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--text-blush-muted)]">Dept</p>
+                <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--muted-foreground)]">Dept</p>
                 <p className="mt-1 font-bold">{student.department}</p>
               </div>
               <div>
-                <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--text-blush-muted)]">Points</p>
+                <p className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--muted-foreground)]">Points</p>
                 <p className="mt-1 font-bold">{student.points}</p>
               </div>
             </div>
@@ -195,7 +195,7 @@ export function LeaderboardTable({ students, className }: LeaderboardTableProps)
       </div>
 
       {filteredStudents.length === 0 && (
-        <div className="rounded-lg border border-[var(--border-blush)] bg-[var(--surface-blush-subtle)] p-8 text-center text-[var(--text-blush-muted)]">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-8 text-center text-[var(--muted-foreground)]">
           No students match this search and department filter.
         </div>
       )}

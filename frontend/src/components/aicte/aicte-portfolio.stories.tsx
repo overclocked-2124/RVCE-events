@@ -66,7 +66,7 @@ const meta: Meta<typeof AictePortfolio> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <Story />
       </div>
     ),

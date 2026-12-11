@@ -70,54 +70,59 @@ export function EventCard({
   return (
     <article
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden border border-[var(--border-blush)] bg-[var(--surface-dark)]",
+        "group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring motion-safe:transition-colors hover:border-[var(--border-strong)]",
         className,
       )}
     >
-      <div className="relative aspect-[16/9] overflow-hidden bg-[var(--surface-card)]">
+      <div
+        className={cn(
+          "relative overflow-hidden border-b border-border bg-muted",
+          imageUrl && "aspect-video",
+        )}
+      >
         {imageUrl ? (
           <img
             src={imageUrl}
             alt={imageAlt ?? `${title} event`}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none group-hover:scale-[1.02]"
+            className="event-poster h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full flex-col justify-center bg-[var(--surface-dark-raised)] p-4 sm:p-5">
-            <p className="mt-2 font-aalto text-4xl leading-none text-[var(--text-blush)] sm:text-5xl">
+          <div className="px-4 py-4 sm:px-5">
+            <p className="wrap-anywhere font-display text-xl font-semibold leading-tight text-primary sm:text-2xl">
               {date}
             </p>
-            <p className="mt-2 max-w-[92%] text-sm text-[var(--text-blush-muted)]">
-              {venue} · {time}
+            <p className="mt-1 wrap-anywhere text-sm text-muted-foreground">
+              {time} · {venue}
             </p>
           </div>
         )}
-        <div className="absolute inset-x-0 bottom-0 flex flex-wrap gap-2 p-3 sm:p-4">
-          <Badge className="rounded-sm bg-[var(--text-blush)] text-[var(--bg-cobalt)]">
+      </div>
+
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap gap-2">
+          <Badge
+            variant="secondary"
+            className="h-auto min-h-5 max-w-full wrap-anywhere whitespace-normal rounded-md px-2 py-0.5"
+          >
             {category}
           </Badge>
           {points > 0 && (
             <Badge
               variant="outline"
-              className="rounded-sm border-[var(--border-blush-strong)] bg-[var(--surface-dark)] text-[var(--text-blush)]"
+              className="rounded-md border-border bg-card text-primary"
             >
               <Sparkles aria-hidden="true" className="mr-1 size-3" />
               {points} AICTE points
             </Badge>
           )}
         </div>
-      </div>
-
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <p className="font-[var(--font-space-grotesk)] text-xs text-[var(--text-blush-muted)]">
+        <p className="wrap-anywhere text-xs font-medium text-muted-foreground">
           {club}
         </p>
-        <h3 className="mt-2 font-aalto text-3xl leading-[0.95] text-[var(--text-blush)] sm:text-4xl">
+        <h3 className="mt-2 wrap-anywhere font-display text-xl font-semibold leading-tight text-card-foreground sm:text-2xl">
           {href ? (
-            <Link
-              href={href}
-              className="rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
-            >
+            <Link href={href} className="rounded-sm focus-visible:outline-none">
               <span className="absolute inset-0" aria-hidden="true" />
               <span className="relative">{title}</span>
             </Link>
@@ -127,22 +132,24 @@ export function EventCard({
         </h3>
 
         {imageUrl && (
-          <dl className="mt-5 grid gap-2 border-t border-[var(--border-blush)] pt-4 text-sm">
+          <dl className="mt-5 grid gap-2 border-t border-[var(--border)] pt-4 text-sm">
             <div className="flex min-w-0 items-center gap-2">
               <CalendarDays
                 aria-hidden="true"
-                className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+                className="size-4 shrink-0 text-[var(--muted-foreground)]"
               />
+              <dt className="sr-only">Date and time</dt>
               <dd className="min-w-0 break-words">
                 {date}{" "}
-                <span className="text-[var(--text-blush-muted)]">· {time}</span>
+                <span className="text-[var(--muted-foreground)]">· {time}</span>
               </dd>
             </div>
             <div className="flex min-w-0 items-center gap-2">
               <MapPin
                 aria-hidden="true"
-                className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+                className="size-4 shrink-0 text-[var(--muted-foreground)]"
               />
+              <dt className="sr-only">Venue</dt>
               <dd className="min-w-0 break-words">{venue}</dd>
             </div>
           </dl>
@@ -150,12 +157,12 @@ export function EventCard({
 
         <div className="relative mt-auto flex items-end justify-between gap-3 pt-5">
           <div>
-            <p className="text-xs text-[var(--text-blush-muted)]">Entry</p>
+            <p className="text-xs text-[var(--muted-foreground)]">Entry</p>
             <p className="font-[var(--font-space-grotesk)] text-lg font-semibold tabular-nums">
               {price}
             </p>
             {status !== "available" && (
-              <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 {availabilityCopy[status]}
               </p>
             )}
@@ -163,10 +170,10 @@ export function EventCard({
           {href ? (
             <span
               aria-hidden="true"
-              className="inline-flex min-h-10 items-center gap-2 border-b border-[var(--border-blush-strong)] px-1 text-sm font-medium text-[var(--text-blush)] group-hover:bg-[var(--text-blush)] group-hover:px-3 group-hover:text-[var(--bg-cobalt)] group-focus-within:bg-[var(--text-blush)] group-focus-within:px-3 group-focus-within:text-[var(--bg-cobalt)]"
+              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap text-sm font-medium text-primary underline-offset-4 group-hover:underline group-focus-within:underline"
             >
               {label}
-              <ArrowUpRight className="size-4" />
+              <ArrowUpRight className="action-arrow size-4" />
             </span>
           ) : (
             <Button
@@ -195,15 +202,15 @@ export function EventCardSkeleton({
       aria-busy="true"
       aria-label="Loading event"
       className={cn(
-        "overflow-hidden border border-[var(--border-blush)] bg-[var(--surface-dark)]",
+        "overflow-hidden rounded-2xl border border-border bg-card",
         className,
       )}
     >
-      <div className="aspect-[16/9] animate-pulse bg-[var(--surface-card)]" />
+      <div className="aspect-[16/9] animate-pulse bg-[var(--surface-accent)]" />
       <div className="space-y-3 p-5">
-        <div className="h-3 w-2/5 animate-pulse bg-[var(--surface-blush-subtle)]" />
-        <div className="h-8 w-4/5 animate-pulse bg-[var(--surface-blush-subtle)]" />
-        <div className="h-4 w-3/5 animate-pulse bg-[var(--surface-blush-subtle)]" />
+        <div className="h-3 w-2/5 animate-pulse bg-[var(--surface-subtle)]" />
+        <div className="h-8 w-4/5 animate-pulse bg-[var(--surface-subtle)]" />
+        <div className="h-4 w-3/5 animate-pulse bg-[var(--surface-subtle)]" />
       </div>
     </div>
   );

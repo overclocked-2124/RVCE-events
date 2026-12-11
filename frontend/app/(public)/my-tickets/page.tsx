@@ -14,21 +14,21 @@ export default async function MyTicketsPage() {
   const session = await getSession();
   if (!session)
     return (
-      <main className="min-h-[70vh] bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+      <main className="min-h-[70vh] bg-[var(--background)] text-[var(--foreground)]">
         <section className="mx-auto max-w-4xl px-4 py-16 sm:px-8 lg:px-12">
-          <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
+          <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--muted-foreground)]">
             Your registrations
           </p>
-          <h1 className="mt-3 font-aalto text-6xl leading-[0.9] sm:text-7xl">
+          <h1 className="mt-3 font-display text-6xl leading-[0.9] sm:text-7xl">
             My tickets
           </h1>
-          <p className="mt-5 max-w-lg text-sm leading-6 text-[var(--text-blush-muted)]">
+          <p className="mt-5 max-w-lg text-sm leading-6 text-[var(--muted-foreground)]">
             Sign in with your RVCE account to see your registrations, entrance
             passes and payment updates.
           </p>
           <a
             href={`/api/auth/login?returnTo=${encodeURIComponent("/my-tickets")}`}
-            className="mt-6 inline-flex min-h-12 items-center gap-2 bg-[var(--text-blush)] px-5 font-medium text-[var(--bg-cobalt)]"
+            className="mt-6 inline-flex min-h-12 items-center gap-2 bg-primary px-5 font-medium text-primary-foreground"
           >
             Sign in with RVCE{" "}
             <ArrowRight aria-hidden="true" className="size-4" />
@@ -51,36 +51,36 @@ export default async function MyTicketsPage() {
     Date.parse(a.startTime) - Date.parse(b.startTime);
 
   return (
-    <main className="min-h-[70vh] bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+    <main className="min-h-[70vh] bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:px-12">
-        <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
+        <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--muted-foreground)]">
           {session.name} · {session.email}
         </p>
-        <h1 className="mt-3 font-aalto text-6xl leading-[0.9] sm:text-7xl">
+        <h1 className="mt-3 font-display text-6xl leading-[0.9] sm:text-7xl">
           My tickets
         </h1>
-        <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]">
+        <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
           Your event passes and registration updates live here. Keep the QR code
           ready when you arrive.
         </p>
         {failed ? (
           <section
             role="alert"
-            className="mt-8 border-y border-[var(--border-blush)] py-8"
+            className="mt-8 border-y border-[var(--border)] py-8"
           >
-            <h2 className="font-aalto text-3xl">Tickets could not load</h2>
-            <p className="mt-2 text-sm text-[var(--text-blush-muted)]">
+            <h2 className="font-display text-3xl">Tickets could not load</h2>
+            <p className="mt-2 text-sm text-[var(--muted-foreground)]">
               Refresh this page to check again.
             </p>
           </section>
         ) : tickets.length === 0 ? (
-          <section className="mt-8 border-y border-[var(--border-blush)] py-10">
+          <section className="mt-8 border-y border-[var(--border)] py-10">
             <Ticket
               aria-hidden="true"
-              className="size-6 text-[var(--text-blush-muted)]"
+              className="size-6 text-[var(--muted-foreground)]"
             />
-            <h2 className="mt-4 font-aalto text-3xl">No tickets yet</h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-[var(--text-blush-muted)]">
+            <h2 className="mt-4 font-display text-3xl">No tickets yet</h2>
+            <p className="mt-2 max-w-lg text-sm leading-6 text-[var(--muted-foreground)]">
               Once you register for an event, the ticket and its entrance QR
               will appear here.
             </p>
@@ -96,14 +96,14 @@ export default async function MyTicketsPage() {
           <div className="mt-8 space-y-12">
             {active.length > 0 && (
               <section aria-labelledby="registrations">
-                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border-blush)] pb-3">
+                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
                   <h2
                     id="registrations"
-                    className="font-aalto text-3xl sm:text-4xl"
+                    className="font-display text-3xl sm:text-4xl"
                   >
                     Registrations
                   </h2>
-                  <span className="text-xs text-[var(--text-blush-muted)]">
+                  <span className="text-xs text-[var(--muted-foreground)]">
                     {active.length} {active.length === 1 ? "ticket" : "tickets"}
                   </span>
                 </div>
@@ -116,14 +116,14 @@ export default async function MyTicketsPage() {
             )}
             {past.length > 0 && (
               <section aria-labelledby="cancelled-tickets">
-                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border-blush)] pb-3">
+                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
                   <h2
                     id="cancelled-tickets"
-                    className="font-aalto text-3xl sm:text-4xl"
+                    className="font-display text-3xl sm:text-4xl"
                   >
                     Cancelled
                   </h2>
-                  <span className="text-xs text-[var(--text-blush-muted)]">
+                  <span className="text-xs text-[var(--muted-foreground)]">
                     {past.length} {past.length === 1 ? "ticket" : "tickets"}
                   </span>
                 </div>

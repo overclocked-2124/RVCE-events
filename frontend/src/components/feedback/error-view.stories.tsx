@@ -8,7 +8,7 @@ const meta: Meta<typeof ErrorView> = {
   tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
-    backgrounds: { default: "cobalt" },
+    backgrounds: { default: "paper" },
   },
   args: {
     // Interactive: clicking "Try Again" logs a call in the Actions panel,

@@ -39,14 +39,14 @@ export function EventGrid({
     return (
       <div
         className={cn(
-          "border-y border-[var(--border-blush)] px-5 py-14 text-center",
+          "border-y border-[var(--border)] px-5 py-14 text-center",
           className,
         )}
       >
-        <h3 className="font-aalto text-3xl text-[var(--text-blush)]">
+        <h3 className="font-display text-3xl text-[var(--foreground)]">
           {emptyStateTitle}
         </h3>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--text-blush-muted)]">
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[var(--muted-foreground)]">
           {emptyStateDescription}
         </p>
       </div>

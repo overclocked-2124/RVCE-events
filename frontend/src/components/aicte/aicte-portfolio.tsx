@@ -23,20 +23,20 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
   const categories = Object.entries(breakdown).sort((a, b) => b[1] - a[1]);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 lg:pt-12">
-        <header className="mb-9 flex flex-col gap-6 border-b border-[var(--border-blush)] pb-8 sm:flex-row sm:items-end sm:justify-between">
+        <header className="mb-9 flex flex-col gap-6 border-b border-[var(--border)] pb-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <Link
               href="/"
-              className="text-sm text-[var(--text-blush-muted)] underline-offset-4 hover:text-[var(--text-blush)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
+              className="text-sm text-[var(--muted-foreground)] underline-offset-4 hover:text-[var(--foreground)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
             >
               RVCE Events
             </Link>
-            <h1 className="mt-5 font-aalto text-4xl leading-none sm:text-5xl">
+            <h1 className="mt-5 font-display text-4xl leading-none sm:text-5xl">
               Activity points
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]">
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
               Your verified AICTE activity record, awarded after event
               attendance is confirmed.
             </p>
@@ -46,7 +46,7 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
               type="submit"
               variant="outline"
               size="lg"
-              className="w-full border-[var(--border-blush-strong)] text-[var(--text-blush)] hover:bg-[var(--surface-blush-subtle)] sm:w-auto"
+              className="w-full border-[var(--border-strong)] text-[var(--foreground)] hover:bg-[var(--surface-subtle)] sm:w-auto"
             >
               <ArrowDownToLine aria-hidden="true" /> Download transcript
             </Button>
@@ -60,7 +60,7 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
           <h2 id="student-heading" className="text-xl font-semibold">
             {student.name}
           </h2>
-          <p className="text-sm text-[var(--text-blush-muted)]">
+          <p className="text-sm text-[var(--muted-foreground)]">
             {[
               student.usn,
               student.department,
@@ -75,32 +75,32 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
 
         <section
           aria-labelledby="progress-heading"
-          className="mb-10 grid gap-7 border-y border-[var(--border-blush)] py-7 md:grid-cols-[minmax(0,1fr)_260px] md:items-center"
+          className="mb-10 grid gap-7 border-y border-[var(--border)] py-7 md:grid-cols-[minmax(0,1fr)_260px] md:items-center"
         >
           <div>
             <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2
                   id="progress-heading"
-                  className="text-sm font-medium text-[var(--text-blush-muted)]"
+                  className="text-sm font-medium text-[var(--muted-foreground)]"
                 >
                   Degree requirement progress
                 </h2>
                 <p className="mt-1 font-[family-name:var(--font-space-grotesk)] text-5xl font-medium tabular-nums tracking-tight sm:text-6xl">
                   {totalPoints}
-                  <span className="ml-2 text-xl text-[var(--text-blush-muted)]">
+                  <span className="ml-2 text-xl text-[var(--muted-foreground)]">
                     / {targetPoints} points
                   </span>
                 </p>
               </div>
-              <p className="text-sm text-[var(--text-blush-muted)]">
+              <p className="text-sm text-[var(--muted-foreground)]">
                 {remaining
                   ? `${remaining} points remaining`
                   : "Requirement reached"}
               </p>
             </div>
             <div
-              className="h-2 overflow-hidden rounded-sm bg-[var(--surface-blush-subtle)]"
+              className="h-2 overflow-hidden rounded-sm bg-[var(--surface-subtle)]"
               role="progressbar"
               aria-label="AICTE points progress"
               aria-valuemin={0}
@@ -108,12 +108,12 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
               aria-valuenow={Math.min(totalPoints, targetPoints)}
             >
               <div
-                className="h-full bg-[var(--text-blush)] transition-[width] duration-300 motion-reduce:transition-none"
+                className="h-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
                 style={{ width: `${progress}%` }}
               />
             </div>
           </div>
-          <div className="flex items-center gap-3 border-l-0 border-[var(--border-blush)] pt-2 md:border-l md:pl-6 md:pt-0">
+          <div className="flex items-center gap-3 border-l-0 border-[var(--border)] pt-2 md:border-l md:pl-6 md:pt-0">
             {snapshot.cleared ? (
               <Check
                 aria-hidden="true"
@@ -131,7 +131,7 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                   ? "Counselor cleared"
                   : "Awaiting counselor clearance"}
               </p>
-              <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+              <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 This status is recorded by your assigned counselor.
               </p>
             </div>
@@ -141,16 +141,16 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.4fr] lg:gap-14">
           <section aria-labelledby="breakdown-heading">
             <div className="mb-4 flex items-baseline justify-between gap-4">
-              <h2 id="breakdown-heading" className="font-aalto text-2xl">
+              <h2 id="breakdown-heading" className="font-display text-2xl">
                 By activity category
               </h2>
-              <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-[var(--text-blush-muted)]">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-[var(--muted-foreground)]">
                 {categories.length}{" "}
                 {categories.length === 1 ? "category" : "categories"}
               </span>
             </div>
             {categories.length ? (
-              <ul className="divide-y divide-[var(--border-blush)] border-y border-[var(--border-blush)]">
+              <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
                 {categories.map(([category, points]) => (
                   <li
                     key={category}
@@ -164,7 +164,7 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                 ))}
               </ul>
             ) : (
-              <p className="border-y border-[var(--border-blush)] py-6 text-sm text-[var(--text-blush-muted)]">
+              <p className="border-y border-[var(--border)] py-6 text-sm text-[var(--muted-foreground)]">
                 Your category totals will appear when points are awarded.
               </p>
             )}
@@ -172,18 +172,18 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
 
           <section aria-labelledby="ledger-heading">
             <div className="mb-4 flex items-baseline justify-between gap-4">
-              <h2 id="ledger-heading" className="font-aalto text-2xl">
+              <h2 id="ledger-heading" className="font-display text-2xl">
                 Verified activity
               </h2>
-              <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-[var(--text-blush-muted)]">
+              <span className="font-[family-name:var(--font-space-grotesk)] text-xs text-[var(--muted-foreground)]">
                 {entries.length} {entries.length === 1 ? "record" : "records"}
               </span>
             </div>
             {entries.length ? (
               <>
-                <div className="hidden overflow-x-auto border-y border-[var(--border-blush)] sm:block">
+                <div className="hidden overflow-x-auto border-y border-[var(--border)] sm:block">
                   <table className="w-full text-left text-sm">
-                    <thead className="text-xs text-[var(--text-blush-muted)]">
+                    <thead className="text-xs text-[var(--muted-foreground)]">
                       <tr>
                         <th scope="col" className="py-3 pr-4 font-medium">
                           Activity
@@ -202,19 +202,19 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-blush)]">
+                    <tbody className="divide-y divide-[var(--border)]">
                       {entries.map((entry) => (
                         <tr key={entry.id}>
                           <td className="py-4 pr-4">
                             <p className="font-medium">{entry.eventTitle}</p>
-                            <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+                            <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                               {entry.clubName}
                             </p>
                           </td>
-                          <td className="whitespace-nowrap px-3 py-4 text-[var(--text-blush-muted)]">
+                          <td className="whitespace-nowrap px-3 py-4 text-[var(--muted-foreground)]">
                             {formatAwardDate(entry.awardedAt)}
                           </td>
-                          <td className="px-3 py-4 text-[var(--text-blush-muted)]">
+                          <td className="px-3 py-4 text-[var(--muted-foreground)]">
                             {entry.category}
                           </td>
                           <td className="py-4 pl-3 text-right font-[family-name:var(--font-space-grotesk)] font-medium tabular-nums">
@@ -225,7 +225,7 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                     </tbody>
                   </table>
                 </div>
-                <ul className="divide-y divide-[var(--border-blush)] border-y border-[var(--border-blush)] sm:hidden">
+                <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)] sm:hidden">
                   {entries.map((entry) => (
                     <li
                       key={entry.id}
@@ -235,10 +235,10 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                         <p className="truncate text-sm font-medium">
                           {entry.eventTitle}
                         </p>
-                        <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+                        <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                           {entry.clubName} · {entry.category}
                         </p>
-                        <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+                        <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                           {formatAwardDate(entry.awardedAt)}
                         </p>
                       </div>
@@ -250,15 +250,15 @@ export function AictePortfolio({ snapshot }: AictePortfolioProps) {
                 </ul>
               </>
             ) : (
-              <div className="border-y border-[var(--border-blush)] py-8 text-center">
+              <div className="border-y border-[var(--border)] py-8 text-center">
                 <p className="text-sm font-medium">No points awarded yet</p>
-                <p className="mt-2 text-sm text-[var(--text-blush-muted)]">
+                <p className="mt-2 text-sm text-[var(--muted-foreground)]">
                   Attend an AICTE eligible event and check in to start your
                   record.
                 </p>
                 <Link
                   href="/events"
-                  className="mt-4 inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
+                  className="mt-4 inline-flex items-center gap-1 text-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
                 >
                   Browse events{" "}
                   <ArrowUpRight aria-hidden="true" className="size-4" />

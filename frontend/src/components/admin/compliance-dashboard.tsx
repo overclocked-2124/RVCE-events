@@ -94,16 +94,16 @@ export function ComplianceDashboard({
       >
         <ArrowLeft aria-hidden="true" className="size-4" /> Campus operations
       </Link>
-      <h1 className="mt-5 text-balance font-aalto text-4xl sm:text-6xl">
+      <h1 className="mt-5 text-balance font-display text-4xl sm:text-6xl">
         Institutional reporting
       </h1>
-      <p className="mt-3 max-w-2xl text-pretty text-[var(--text-blush-muted)]">
+      <p className="mt-3 max-w-2xl text-pretty text-[var(--muted-foreground)]">
         Verified campus attendance and AICTE awards for institutional and NAAC
         reporting.
       </p>
 
       <form
-        className="mt-8 rounded-xl border border-border bg-[var(--surface-dark)] p-4 sm:p-6"
+        className="mt-8 rounded-xl border border-border bg-[var(--surface-panel)] p-4 sm:p-6"
         onSubmit={handleSubmit(load)}
       >
         <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:gap-4">
@@ -113,7 +113,7 @@ export function ComplianceDashboard({
               aria-invalid={!!errors.from || undefined}
               aria-describedby={errors.from ? "report-from-error" : undefined}
               type="date"
-              className="h-11 [color-scheme:dark]"
+              className="h-11"
               {...register("from")}
             />
           </label>
@@ -125,7 +125,7 @@ export function ComplianceDashboard({
                 errors.through ? "report-through-error" : undefined
               }
               type="date"
-              className="h-11 [color-scheme:dark]"
+              className="h-11"
               {...register("through")}
             />
           </label>
@@ -137,7 +137,7 @@ export function ComplianceDashboard({
             {isSubmitting ? "Loading report…" : "Run report"}
           </Button>
         </div>
-        <p className="mt-3 text-sm text-[var(--text-blush-muted)]">
+        <p className="mt-3 text-sm text-[var(--muted-foreground)]">
           Both dates are inclusive and use India Standard Time.
         </p>
         {errors.from && (
@@ -170,12 +170,12 @@ export function ComplianceDashboard({
           <section aria-labelledby="report-total-heading">
             <div className="flex flex-wrap items-end justify-between gap-4 border-y border-border py-4">
               <div>
-                <h2 id="report-total-heading" className="font-aalto text-3xl">
+                <h2 id="report-total-heading" className="font-display text-3xl">
                   Campus totals
                 </h2>
                 <p
                   role="status"
-                  className="mt-1 text-sm text-[var(--text-blush-muted)]"
+                  className="mt-1 text-sm text-[var(--muted-foreground)]"
                 >
                   {date
                     .formatRange(
@@ -198,7 +198,7 @@ export function ComplianceDashboard({
             <dl className="grid grid-cols-2 gap-x-5 gap-y-4 py-5 sm:grid-cols-5">
               {measures.map(([key, label]) => (
                 <div key={key}>
-                  <dt className="text-sm text-[var(--text-blush-muted)]">
+                  <dt className="text-sm text-[var(--muted-foreground)]">
                     {label}
                   </dt>
                   <dd className="mt-1 font-[family-name:var(--font-space-grotesk)] text-3xl tabular-nums">
@@ -207,7 +207,7 @@ export function ComplianceDashboard({
                 </div>
               ))}
             </dl>
-            <p className="max-w-3xl text-sm text-[var(--text-blush-muted)]">
+            <p className="max-w-3xl text-sm text-[var(--muted-foreground)]">
               Events and students are counted once per group. Each verified
               visit counts as one check-in.
             </p>
@@ -247,11 +247,11 @@ function Breakdown({
 }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="font-aalto text-3xl">
+      <h2 id={id} className="font-display text-3xl">
         {title}
       </h2>
       {rows.length === 0 ? (
-        <p className="mt-3 border-y border-border py-4 text-[var(--text-blush-muted)]">
+        <p className="mt-3 border-y border-border py-4 text-[var(--muted-foreground)]">
           {empty}
         </p>
       ) : (
@@ -262,7 +262,7 @@ function Breakdown({
           className="mt-3 overflow-x-auto rounded-sm border-y border-border focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <table className="w-full table-fixed text-xs sm:table-auto sm:text-sm">
-            <thead className="bg-[var(--surface-blush-subtle)]">
+            <thead className="bg-[var(--surface-subtle)]">
               <tr>
                 <th
                   scope="col"

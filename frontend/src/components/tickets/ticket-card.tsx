@@ -110,17 +110,17 @@ export function TicketCard({
   }
 
   return (
-    <article className="grid gap-5 border border-[var(--border-blush)] bg-[var(--surface-dark)] p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_14rem]">
+    <article className="grid gap-5 border border-[var(--border)] bg-[var(--surface-panel)] p-4 sm:p-6 md:grid-cols-[minmax(0,1fr)_14rem]">
       <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-[var(--font-space-grotesk)] text-xs text-[var(--text-blush-muted)]">
+            <p className="font-[var(--font-space-grotesk)] text-xs text-[var(--muted-foreground)]">
               {ticketStatus[ticket.status]}
             </p>
-            <h2 className="mt-2 font-aalto text-3xl leading-none sm:text-4xl">
+            <h2 className="mt-2 font-display text-3xl leading-none sm:text-4xl">
               <Link
                 href={`/events/${ticket.eventSlug}`}
-                className="underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
+                className="underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
               >
                 {ticket.eventTitle}
               </Link>
@@ -133,24 +133,24 @@ export function TicketCard({
             </span>
           )}
         </div>
-        <dl className="mt-5 grid gap-x-5 gap-y-4 border-y border-[var(--border-blush)] py-4 text-sm sm:grid-cols-2">
+        <dl className="mt-5 grid gap-x-5 gap-y-4 border-y border-[var(--border)] py-4 text-sm sm:grid-cols-2">
           <div className="flex gap-3">
             <CalendarDays
               aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+              className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
             />
             <div>
-              <dt className="text-xs text-[var(--text-blush-muted)]">Date</dt>
+              <dt className="text-xs text-[var(--muted-foreground)]">Date</dt>
               <dd className="mt-1">{localDate(ticket.startTime)}</dd>
             </div>
           </div>
           <div className="flex gap-3">
             <Clock3
               aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+              className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
             />
             <div>
-              <dt className="text-xs text-[var(--text-blush-muted)]">Time</dt>
+              <dt className="text-xs text-[var(--muted-foreground)]">Time</dt>
               <dd className="mt-1">
                 {localTime(ticket.startTime)} – {localTime(ticket.endTime)} IST
               </dd>
@@ -159,15 +159,15 @@ export function TicketCard({
           <div className="flex gap-3 sm:col-span-2">
             <MapPin
               aria-hidden="true"
-              className="mt-0.5 size-4 shrink-0 text-[var(--text-blush-muted)]"
+              className="mt-0.5 size-4 shrink-0 text-[var(--muted-foreground)]"
             />
             <div>
-              <dt className="text-xs text-[var(--text-blush-muted)]">Venue</dt>
+              <dt className="text-xs text-[var(--muted-foreground)]">Venue</dt>
               <dd className="mt-1">{ticket.venueName}</dd>
             </div>
           </div>
         </dl>
-        <p className="mt-4 text-xs text-[var(--text-blush-muted)]">
+        <p className="mt-4 text-xs text-[var(--muted-foreground)]">
           Payment · {paymentStatus[ticket.paymentStatus]}
         </p>
         {ticket.paymentStatus === "REJECTED" &&
@@ -182,13 +182,13 @@ export function TicketCard({
           now !== null && Date.parse(ticket.endTime) <= now && (
             <Link
               href={`/my-tickets/feedback/${ticket.eventId}`}
-              className="mt-4 inline-flex min-h-10 items-center border-b border-[var(--border-blush-strong)] px-1 text-sm underline-offset-4 hover:bg-[var(--text-blush)] hover:text-[var(--bg-cobalt)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-blush-strong)]"
+              className="mt-4 inline-flex min-h-10 items-center border-b border-[var(--border-strong)] px-1 text-sm underline-offset-4 hover:bg-primary hover:text-primary-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-strong)]"
             >
               Share event feedback
             </Link>
           )}
         {error && (
-          <p role="alert" className="mt-4 text-sm text-[var(--text-error)]">
+          <p role="alert" className="mt-4 text-sm text-[var(--feedback-error)]">
             {error}
           </p>
         )}
@@ -234,7 +234,7 @@ export function TicketCard({
           </div>
         )}
       </div>
-      <div className="flex flex-col items-center justify-center border-t border-[var(--border-blush)] pt-5 text-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
+      <div className="flex flex-col items-center justify-center border-t border-[var(--border)] pt-5 text-center md:border-l md:border-t-0 md:pl-5 md:pt-0">
         {canDisplayQr && qr ? (
           <img
             src={qr}
@@ -251,7 +251,7 @@ export function TicketCard({
             Preparing ticket code…
           </p>
         ) : (
-          <div className="flex size-44 items-center justify-center border border-dashed border-[var(--border-blush)] px-5 text-xs leading-5 text-[var(--text-blush-muted)]">
+          <div className="flex size-44 items-center justify-center border border-dashed border-[var(--border)] px-5 text-xs leading-5 text-[var(--muted-foreground)]">
             {ticket.status === "CANCELLED"
               ? "Cancelled ticket"
               : ticket.status === "WAITLISTED"
@@ -266,13 +266,13 @@ export function TicketCard({
             <p className="mt-3 font-[var(--font-space-grotesk)] text-sm font-semibold tracking-wider">
               {ticket.ticketCode}
             </p>
-            <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+            <p className="mt-1 text-xs text-[var(--muted-foreground)]">
               Show this at the event entrance
             </p>
             <a
               href={qr}
               download={`${ticket.ticketCode}.png`}
-              className="mt-3 inline-flex min-h-10 items-center border-b border-[var(--border-blush-strong)] px-2 text-xs hover:bg-[var(--text-blush)] hover:text-[var(--bg-cobalt)]"
+              className="mt-3 inline-flex min-h-10 items-center border-b border-[var(--border-strong)] px-2 text-xs hover:bg-primary hover:text-primary-foreground"
             >
               Download QR for offline use
             </a>
@@ -280,13 +280,13 @@ export function TicketCard({
         )}
         {ticket.status === "CONFIRMED" &&
           ticket.paymentStatus === "PENDING_VERIFICATION" && (
-            <p className="mt-3 max-w-48 text-xs leading-5 text-[var(--text-blush-muted)]">
+            <p className="mt-3 max-w-48 text-xs leading-5 text-[var(--muted-foreground)]">
               Your QR pass will be available after the organizer verifies
               payment.
             </p>
           )}
         {ticket.status === "WAITLISTED" && (
-          <p className="mt-2 max-w-44 text-xs leading-5 text-[var(--text-blush-muted)]">
+          <p className="mt-2 max-w-44 text-xs leading-5 text-[var(--muted-foreground)]">
             The organizer will contact you if a place opens up.
           </p>
         )}

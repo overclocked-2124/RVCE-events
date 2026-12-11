@@ -148,24 +148,24 @@ function FieldWrapper({
     <div className="flex flex-col gap-1">
       <label
         htmlFor={htmlFor}
-        className="text-xs sm:text-sm font-medium text-[var(--text-blush)]"
+        className="text-xs sm:text-sm font-medium text-[var(--foreground)]"
       >
         {label}
         {required && (
-          <span className="ml-1 text-[var(--text-error)]" aria-hidden="true">
+          <span className="ml-1 text-[var(--feedback-error)]" aria-hidden="true">
             *
           </span>
         )}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${htmlFor}-hint`} className="text-[0.7rem] sm:text-xs text-[var(--text-blush-muted)]">{hint}</p>
+        <p id={`${htmlFor}-hint`} className="text-[0.7rem] sm:text-xs text-[var(--muted-foreground)]">{hint}</p>
       )}
       {error && (
         <p
           id={`${htmlFor}-error`}
           role="alert"
-          className="flex items-center gap-1 text-[0.7rem] sm:text-xs text-[var(--text-error)]"
+          className="flex items-center gap-1 text-[0.7rem] sm:text-xs text-[var(--feedback-error)]"
         >
           {error}
         </p>
@@ -184,7 +184,7 @@ function Input({ hasError, icon, className, ...props }: InputProps) {
     <div className="relative">
       {icon && (
         <span
-          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--text-blush-muted)]"
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--muted-foreground)]"
           aria-hidden="true"
         >
           {icon}
@@ -192,14 +192,14 @@ function Input({ hasError, icon, className, ...props }: InputProps) {
       )}
       <input
         className={cn(
-          "w-full rounded-lg border bg-[var(--surface-dark-raised)] px-3 py-2.5 text-sm text-[var(--text-blush)] placeholder:text-[var(--text-blush-muted)]",
+          "w-full rounded-lg border bg-[var(--surface-accent)] px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]",
           "transition-colors duration-150",
-          "focus:outline-none focus:ring-2 focus:ring-[var(--border-blush-strong)] focus:border-[var(--border-blush-strong)]",
+          "focus:outline-none focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--border-strong)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
           icon ? "pl-9" : "pl-3",
           hasError
             ? "border-[var(--border-error)] focus:ring-[var(--border-error)] focus:border-[var(--border-error)]"
-            : "border-[var(--border-blush)]",
+            : "border-[var(--border)]",
           className
         )}
         {...props}
@@ -226,7 +226,7 @@ function Select({
     <div className="relative">
       {icon && (
         <span
-          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--text-blush-muted)]"
+          className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-[var(--muted-foreground)]"
           aria-hidden="true"
         >
           {icon}
@@ -234,14 +234,14 @@ function Select({
       )}
       <select
         className={cn(
-          "w-full appearance-none rounded-lg border bg-[var(--surface-dark-raised)] py-2.5 pr-9 text-sm text-[var(--text-blush)]",
+          "w-full appearance-none rounded-lg border bg-[var(--surface-accent)] py-2.5 pr-9 text-sm text-[var(--foreground)]",
           "transition-colors duration-150",
-          "focus:outline-none focus:ring-2 focus:ring-[var(--border-blush-strong)] focus:border-[var(--border-blush-strong)]",
+          "focus:outline-none focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--border-strong)]",
           "disabled:cursor-not-allowed disabled:opacity-50",
           icon ? "pl-9" : "pl-3",
           hasError
             ? "border-[var(--border-error)] focus:ring-[var(--border-error)] focus:border-[var(--border-error)]"
-            : "border-[var(--border-blush)]",
+            : "border-[var(--border)]",
           className
         )}
         {...props}
@@ -255,7 +255,7 @@ function Select({
       </select>
       {/* Custom caret */}
       <span
-        className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--text-blush-muted)]"
+        className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-[var(--muted-foreground)]"
         aria-hidden="true"
       >
         <svg
@@ -417,7 +417,7 @@ export function ProfileSetupModal({
     /* Backdrop & scrollable viewport with backdrop blur */
     <div
       ref={overlayRef}
-      className="fixed inset-0 z-50 overflow-y-auto backdrop-blur-md bg-[var(--overlay-dark)] [scrollbar-width:thin] [scrollbar-color:var(--border-blush)_transparent]"
+      className="fixed inset-0 z-50 overflow-y-auto backdrop-blur-md bg-[var(--overlay)] [scrollbar-width:thin] [scrollbar-color:var(--border)_transparent]"
       onClick={handleBackdropClick}
       aria-modal="true"
       role="dialog"
@@ -433,23 +433,23 @@ export function ProfileSetupModal({
           onClick={(e) => e.stopPropagation()}
           className={cn(
             "relative w-full max-w-lg rounded-2xl my-auto select-text",
-            "border border-[var(--border-blush)] shadow-2xl",
+            "border border-[var(--border)] shadow-2xl",
             // Elevated dark surface per spec (#1e1b4b)
-            "bg-[var(--surface-dark)]"
+            "bg-[var(--surface-panel)]"
           )}
         >
         {/* ── Header ───────────────────────────────────────────── */}
-        <div className="flex items-start justify-between border-b border-[var(--border-blush)] px-5 sm:px-6 py-3.5 sm:py-4">
+        <div className="flex items-start justify-between border-b border-[var(--border)] px-5 sm:px-6 py-3.5 sm:py-4">
           <div className="flex-1 pr-3 sm:pr-4">
             <h2
               id="profile-setup-title"
-              className="font-aalto text-xl leading-tight text-[var(--text-blush)] sm:text-2xl"
+              className="font-display text-xl leading-tight text-[var(--foreground)] sm:text-2xl"
             >
               Complete Your Student Profile
             </h2>
             <p
               id="profile-setup-desc"
-              className="mt-1 text-xs sm:text-sm text-[var(--text-blush-muted)]"
+              className="mt-1 text-xs sm:text-sm text-[var(--muted-foreground)]"
             >
               Required for AICTE activity point attribution and event ticketing.
               This takes less than a minute.
@@ -464,9 +464,9 @@ export function ProfileSetupModal({
             disabled={isDisabled}
             aria-label="Close profile setup"
             className={cn(
-              "mt-0.5 rounded-lg p-1.5 text-[var(--text-blush-muted)]",
-              "transition-colors hover:bg-[var(--surface-blush-subtle)] hover:text-[var(--text-blush)]",
-              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]",
+              "mt-0.5 rounded-lg p-1.5 text-[var(--muted-foreground)]",
+              "transition-colors hover:bg-[var(--surface-subtle)] hover:text-[var(--foreground)]",
+              "focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]",
               "disabled:pointer-events-none disabled:opacity-40"
             )}
           >
@@ -623,7 +623,7 @@ export function ProfileSetupModal({
             <div className="relative">
               {/* +91 prefix badge */}
               <span className="absolute inset-y-0 left-3 flex items-center">
-                <span className="flex items-center gap-1 text-sm font-medium text-[var(--text-blush-muted)]">
+                <span className="flex items-center gap-1 text-sm font-medium text-[var(--muted-foreground)]">
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   <span className="select-none">+91</span>
                 </span>
@@ -638,13 +638,13 @@ export function ProfileSetupModal({
                 disabled={isDisabled}
                 aria-describedby={errors.phone ? "phone-error" : "phone-hint"}
                 className={cn(
-                  "w-full rounded-lg border bg-[var(--surface-dark-raised)] py-2.5 pr-3 text-sm text-[var(--text-blush)] placeholder:text-[var(--text-blush-muted)]",
+                  "w-full rounded-lg border bg-[var(--surface-accent)] py-2.5 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)]",
                   "pl-[4.75rem] transition-colors duration-150",
-                  "focus:outline-none focus:ring-2 focus:ring-[var(--border-blush-strong)] focus:border-[var(--border-blush-strong)]",
+                  "focus:outline-none focus:ring-2 focus:ring-[var(--border-strong)] focus:border-[var(--border-strong)]",
                   "disabled:cursor-not-allowed disabled:opacity-50",
                   errors.phone
                     ? "border-[var(--border-error)] focus:ring-[var(--border-error)] focus:border-[var(--border-error)]"
-                    : "border-[var(--border-blush)]"
+                    : "border-[var(--border)]"
                 )}
                 {...register("phone")}
               />
@@ -659,7 +659,7 @@ export function ProfileSetupModal({
               size="default"
               onClick={onClose}
               disabled={isDisabled}
-              className="w-full text-[var(--text-blush-muted)] hover:text-[var(--text-blush)] sm:w-auto"
+              className="w-full text-[var(--muted-foreground)] hover:text-[var(--foreground)] sm:w-auto"
             >
               Skip for now
             </Button>
@@ -672,8 +672,8 @@ export function ProfileSetupModal({
               disabled={isDisabled}
               className={cn(
                 "w-full sm:w-auto",
-                "bg-[var(--text-blush)] text-[var(--surface-dark)]",
-                "hover:bg-[var(--text-blush-muted)]",
+                "bg-primary text-[var(--surface-panel)]",
+                "hover:bg-[var(--muted-foreground)]",
                 "font-semibold"
               )}
             >

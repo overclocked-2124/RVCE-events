@@ -63,10 +63,10 @@ export function FeedbackForm({
     return (
       <section
         aria-live="polite"
-        className="border-y border-[var(--border-blush)] py-8"
+        className="border-y border-[var(--border)] py-8"
       >
-        <h2 className="font-aalto text-3xl">Thanks for sharing</h2>
-        <p className="mt-2 text-sm text-[var(--text-blush-muted)]">
+        <h2 className="font-display text-3xl">Thanks for sharing</h2>
+        <p className="mt-2 text-sm text-[var(--muted-foreground)]">
           Your feedback for {eventTitle} has been recorded.
         </p>
       </section>
@@ -91,10 +91,10 @@ export function FeedbackForm({
                   shouldDirty: true,
                 })
               }
-              className={`flex size-11 items-center justify-center border text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-blush-strong)] ${
+              className={`flex size-11 items-center justify-center border text-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-strong)] ${
                 rating >= value
-                  ? "border-[var(--text-blush)] bg-[var(--text-blush)] text-[var(--bg-cobalt)]"
-                  : "border-[var(--border-blush)] text-[var(--text-blush-muted)] hover:border-[var(--border-blush-strong)]"
+                  ? "border-[var(--foreground)] bg-primary text-primary-foreground"
+                  : "border-[var(--border)] text-[var(--muted-foreground)] hover:border-[var(--border-strong)]"
               }`}
             >
               <Star
@@ -115,7 +115,7 @@ export function FeedbackForm({
           className="mt-6 block text-sm font-medium"
         >
           What stood out?{" "}
-          <span className="font-normal text-[var(--text-blush-muted)]">
+          <span className="font-normal text-[var(--muted-foreground)]">
             (optional)
           </span>
         </label>
@@ -125,10 +125,10 @@ export function FeedbackForm({
           maxLength={1000}
           placeholder="Share a note for the event team"
           aria-invalid={Boolean(errors.comment)}
-          className="mt-2 min-h-28 border-[var(--border-blush)] bg-[var(--surface-dark)] text-[var(--text-blush)] placeholder:text-[var(--text-blush-muted)] focus-visible:border-[var(--border-blush-strong)] focus-visible:ring-[var(--border-blush-strong)]/40"
+          className="mt-2 min-h-28 border-[var(--border)] bg-[var(--surface-panel)] text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus-visible:border-[var(--border-strong)] focus-visible:ring-[var(--border-strong)]/40"
           {...register("comment")}
         />
-        <div className="mt-1 flex justify-between gap-3 text-xs text-[var(--text-blush-muted)]">
+        <div className="mt-1 flex justify-between gap-3 text-xs text-[var(--muted-foreground)]">
           {errors.comment ? (
             <p role="alert" className="text-[var(--feedback-error)]">
               {errors.comment.message}

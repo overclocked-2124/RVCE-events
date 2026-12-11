@@ -113,19 +113,19 @@ export function AdminPortal({
     return (
       <main className="mx-auto grid min-h-[80vh] max-w-6xl items-center gap-12 px-5 py-12 md:grid-cols-[1fr_420px] md:px-10">
         <section>
-          <h1 className="mt-4 max-w-xl font-aalto text-5xl leading-tight sm:text-7xl">
+          <h1 className="mt-4 max-w-xl font-display text-5xl leading-tight sm:text-7xl">
             Campus operations, in one place.
           </h1>
-          <p className="mt-6 max-w-lg leading-7 text-[var(--text-blush-muted)]">
+          <p className="mt-6 max-w-lg leading-7 text-[var(--muted-foreground)]">
             Manage club access, approved venues and categories, and review
             platform activity.
           </p>
         </section>
         <form
           onSubmit={handleSubmit(signIn)}
-          className="rounded-2xl border border-[var(--border-blush)] bg-[var(--surface-dark)] p-6 sm:p-8"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface-panel)] p-6 sm:p-8"
         >
-          <h2 className="font-aalto text-3xl">Admin sign in</h2>
+          <h2 className="font-display text-3xl">Admin sign in</h2>
           <label htmlFor="admin-user" className="mt-7 block text-sm">
             Username
           </label>
@@ -133,7 +133,7 @@ export function AdminPortal({
             id="admin-user"
             autoComplete="username"
             {...register("username")}
-            className="mt-2 h-11 w-full rounded-md border border-[var(--border-blush)] bg-transparent px-3 focus-visible:outline-2"
+            className="mt-2 h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 focus-visible:outline-2"
           />
           {errors.username && (
             <p className="mt-1 text-sm text-[var(--feedback-error)]">
@@ -148,7 +148,7 @@ export function AdminPortal({
             type="password"
             autoComplete="current-password"
             {...register("password")}
-            className="mt-2 h-11 w-full rounded-md border border-[var(--border-blush)] bg-transparent px-3 focus-visible:outline-2"
+            className="mt-2 h-11 w-full rounded-md border border-[var(--border)] bg-transparent px-3 focus-visible:outline-2"
           />
           {errors.password && (
             <p className="mt-1 text-sm text-[var(--feedback-error)]">
@@ -173,8 +173,8 @@ export function AdminPortal({
     <main className="mx-auto min-h-screen max-w-7xl px-5 py-8 md:px-10">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
-          <h1 className="mt-2 font-aalto text-5xl">Campus operations</h1>
-          <p className="mt-2 text-[var(--text-blush-muted)]">
+          <h1 className="mt-2 font-display text-5xl">Campus operations</h1>
+          <p className="mt-2 text-[var(--muted-foreground)]">
             Provision clubs, maintain campus choices and inspect audit activity.
           </p>
         </div>
@@ -188,8 +188,8 @@ export function AdminPortal({
         </p>
       )}
       <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <section className="border-t-2 border-[var(--text-blush)] pt-4">
-          <h2 className="font-aalto text-3xl">Club accounts</h2>
+        <section className="border-t-2 border-[var(--foreground)] pt-4">
+          <h2 className="font-display text-3xl">Club accounts</h2>
           <form
             className="mt-4 grid gap-2 sm:grid-cols-2"
             onSubmit={async (e) => {
@@ -246,7 +246,7 @@ export function AdminPortal({
             />
             <Button className="sm:col-span-2">Provision club</Button>
           </form>
-          <ul className="mt-5 divide-y divide-[var(--border-blush)] border-y border-[var(--border-blush)]">
+          <ul className="mt-5 divide-y divide-[var(--border)] border-y border-[var(--border)]">
             {clubs.map((club) => (
               <li
                 key={club.id}
@@ -254,7 +254,7 @@ export function AdminPortal({
               >
                 <span className="text-sm">
                   {club.name}
-                  <span className="ml-2 text-xs text-[var(--text-blush-muted)]">
+                  <span className="ml-2 text-xs text-[var(--muted-foreground)]">
                     {club.slug} · {club.email}
                   </span>
                 </span>
@@ -334,8 +334,8 @@ export function AdminPortal({
             ))}
           </ul>
         </section>
-        <section className="border-t-2 border-[var(--text-blush)] pt-4">
-          <h2 className="font-aalto text-3xl">Venues and categories</h2>
+        <section className="border-t-2 border-[var(--foreground)] pt-4">
+          <h2 className="font-display text-3xl">Venues and categories</h2>
           <AdminList
             title="Venues"
             action="admin-venue-save"
@@ -349,9 +349,9 @@ export function AdminPortal({
             onChange={setCategories}
           />
         </section>
-        <section className="border-t-2 border-[var(--text-blush)] pt-4">
-          <h2 className="font-aalto text-3xl">Counselor assignment</h2>
-          <p className="mt-2 text-sm text-[var(--text-blush-muted)]">
+        <section className="border-t-2 border-[var(--foreground)] pt-4">
+          <h2 className="font-display text-3xl">Counselor assignment</h2>
+          <p className="mt-2 text-sm text-[var(--muted-foreground)]">
             Link a student to their RVCE faculty counselor.
           </p>
           <form
@@ -418,11 +418,11 @@ export function AdminPortal({
             <Button>Assign counselor</Button>
           </form>
         </section>
-        <section className="border-t-2 border-[var(--text-blush)] pt-4 lg:col-span-2">
-          <h2 className="font-aalto text-3xl">Audit activity</h2>
+        <section className="border-t-2 border-[var(--foreground)] pt-4 lg:col-span-2">
+          <h2 className="font-display text-3xl">Audit activity</h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-sm">
-              <thead className="border-b border-[var(--border-blush)] text-[var(--text-blush-muted)]">
+              <thead className="border-b border-[var(--border)] text-[var(--muted-foreground)]">
                 <tr>
                   <th className="py-2 font-normal">When</th>
                   <th className="font-normal">Action</th>
@@ -431,7 +431,7 @@ export function AdminPortal({
                   <th className="font-normal">IP address</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-blush)]">
+              <tbody className="divide-y divide-[var(--border)]">
                 {audits.map((entry) => (
                   <tr key={entry.id}>
                     <td className="py-3">
@@ -446,7 +446,7 @@ export function AdminPortal({
               </tbody>
             </table>
             {audits.length === 0 && (
-              <p className="py-4 text-sm text-[var(--text-blush-muted)]">
+              <p className="py-4 text-sm text-[var(--muted-foreground)]">
                 No audit entries.
               </p>
             )}
@@ -457,7 +457,7 @@ export function AdminPortal({
   );
 }
 const field =
-  "h-10 w-full rounded-md border border-[var(--border-blush)] bg-[var(--surface-dark)] px-3 text-sm";
+  "h-10 w-full rounded-md border border-[var(--border)] bg-[var(--surface-panel)] px-3 text-sm";
 type Club = {
   id: string;
   slug: string;
@@ -523,7 +523,7 @@ function AdminList({
         {values.map((value) => (
           <li
             key={value.id}
-            className="border-b border-[var(--border-blush)] py-2 text-sm"
+            className="border-b border-[var(--border)] py-2 text-sm"
           >
             {editing === value.id ? (
               <form

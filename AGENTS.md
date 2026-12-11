@@ -21,41 +21,18 @@
 
 ## 2. Design System & Color Palette
 
-The official brand palette is derived from the Coming Soon page and **must be used consistently** across the entire events platform — frontend, emails, and any visual material.
+Campus Field Notes is the RVCE Events visual system. The source of truth for color and motion tokens is `frontend/public/brand.css`. Tailwind and shared UI primitives map to those tokens in `frontend/app/globals.css`.
 
-### Primary Palette
-
-| Token | CSS Variable | Hex / Value | Usage |
-| --- | --- | --- | --- |
-| **Cobalt** (Primary BG) | `--bg-cobalt` | `#4a32f9` | Primary background, hero sections, prominent surfaces |
-| **Blush** (Primary Text) | `--text-blush` | `#fdcdd7` | Primary text, headings, icons on cobalt backgrounds |
-| **Blush Muted** | `--text-blush-muted` | `rgba(253, 205, 215, 0.75)` | Secondary / body text, captions |
-| **Border Light** | `--border-blush` | `rgba(253, 205, 215, 0.4)` | Dividers, subtle borders |
-| **Border Strong** | `--border-blush-strong` | `#fdcdd7` | Active borders, focus rings |
-
-### Extended Palette (for UI states — use sparingly)
-
-| Token | Hex | Usage |
+| Role | CSS variable | Primary value |
 | --- | --- | --- |
-| **Success** | `#10b981` | Success toasts, checkmarks, confirmed states |
-| **Warning** | `#f59e0b` | Warnings, pending states, capacity alerts |
-| **Error** | `#ef4444` | Error messages, destructive actions |
-| **Info** | `#3b82f6` | Informational badges, links |
-| **Surface Dark** | `#1e1b4b` | Cards, modals, elevated surfaces on cobalt |
-| **Surface Light** | `#ede9fe` | Light-mode card backgrounds (if used) |
+| Paper canvas | `--background` | `#f3f4eb` |
+| Ink for reading | `--foreground` | `#1c2d25` |
+| Primary action | `--primary` | `#214b3b` |
+| Raised paper | `--surface-panel` | `#fcfdf7` |
+| Date marker | `--marker` | `#f1c47e` |
+| Keyboard focus | `--ring` | `#35694e` |
 
-### Typography
-
-| Font | CSS Variable | Usage |
-| --- | --- | --- |
-| **Aalto Display** | `--font-aalto-local` | Hero headings, display text, brand typography |
-| **Inter** | `--font-inter` | Body text, UI labels, form inputs, navigation |
-| **Space Grotesk** | `--font-space-grotesk` | Code-adjacent text, badges, monospaced-feel labels |
-
-### Rules
-- **Never use raw hex codes in components.** Always reference CSS variables (`var(--bg-cobalt)`) or Tailwind classes mapped to these tokens.
-- **Never introduce new brand colors** without updating this file and `frontend/app/globals.css`.
-- **Selection highlight**: Background `--text-blush`, text `--bg-cobalt`.
+Use Space Grotesk for headings and key figures and Inter for body text and controls. Reference semantic CSS variables or their mapped utilities in components. Use `--feedback-success`, `--feedback-warning`, and `--feedback-error` for status with a text label. Document theme changes here and in `docs/DESIGN.md`.
 
 ---
 
@@ -193,7 +170,7 @@ Browser → Console UI (Next.js 16 App Router — Frontend for Everything)
 - **Icons**: `lucide-react` exclusively. Do not introduce other icon libraries.
 - **Class Merging**: Use `clsx` + `tailwind-merge` for conditional class composition.
 - **Path Alias**: `@/` maps to the `frontend/` root.
-- **Storybook Stories Mandatory**: Every UI component created under `src/components/` MUST include a companion Storybook story file (`<ComponentName>.stories.tsx`). Stories must showcase all variants, responsive behavior, and interactive states (default, hover, loading, disabled) rendered on the Cobalt (`#4a32f9`) brand canvas.
+- **Storybook Stories Mandatory**: Every UI component created under `src/components/` MUST include a companion Storybook story file (`<ComponentName>.stories.tsx`). Stories must showcase all variants, responsive behavior, and interactive states (default, hover, loading, disabled) rendered on the default paper canvas and any applicable dark surface.
 - **Storybook Access**: Storybook is compiled to `public/storybook` and served live at `/storybook` (`https://events.codingclubrvce.com/storybook`). Test builds with `npm run build:storybook`.
 
 ### 5.3 Backend (Kotlin / Spring Boot)

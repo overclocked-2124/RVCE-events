@@ -41,15 +41,15 @@ export function ClubFeedbackPanel({
 
   return (
     <section
-      className="mt-10 border-t-2 border-[var(--text-blush)] pt-4"
+      className="mt-10 border-t-2 border-[var(--foreground)] pt-4"
       aria-labelledby="event-feedback-title"
     >
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h2 id="event-feedback-title" className="font-aalto text-3xl">
+          <h2 id="event-feedback-title" className="font-display text-3xl">
             Event feedback
           </h2>
-          <p className="mt-1 text-sm text-[var(--text-blush-muted)]">
+          <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             Ratings and notes from attendees who checked in.
           </p>
         </div>
@@ -62,7 +62,7 @@ export function ClubFeedbackPanel({
             <span className="tabular-nums font-semibold">
               {feedback.averageRating?.toFixed(1)}
             </span>
-            <span className="text-[var(--text-blush-muted)]">/ 5</span>
+            <span className="text-[var(--muted-foreground)]">/ 5</span>
           </p>
         )}
       </div>
@@ -72,22 +72,22 @@ export function ClubFeedbackPanel({
         </p>
       ) : feedback ? (
         feedback.responseCount === 0 ? (
-          <div className="mt-5 flex items-start gap-3 border-y border-[var(--border-blush)] py-5">
+          <div className="mt-5 flex items-start gap-3 border-y border-[var(--border)] py-5">
             <MessageSquareText
               aria-hidden="true"
-              className="mt-0.5 size-5 shrink-0 text-[var(--text-blush-muted)]"
+              className="mt-0.5 size-5 shrink-0 text-[var(--muted-foreground)]"
             />
-            <p className="text-sm text-[var(--text-blush-muted)]">
+            <p className="text-sm text-[var(--muted-foreground)]">
               Feedback will appear here after attendees share it.
             </p>
           </div>
         ) : (
           <>
-            <p className="mt-3 text-sm text-[var(--text-blush-muted)]">
+            <p className="mt-3 text-sm text-[var(--muted-foreground)]">
               {feedback.responseCount}{" "}
               {feedback.responseCount === 1 ? "response" : "responses"}
             </p>
-            <ul className="mt-4 divide-y divide-[var(--border-blush)] border-y border-[var(--border-blush)]">
+            <ul className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {feedback.responses.map((item, index) => (
                 <li key={`${item.submittedAt}-${index}`} className="py-4">
                   <div className="flex items-center justify-between gap-3">
@@ -104,7 +104,7 @@ export function ClubFeedbackPanel({
                       </span>
                     </p>
                     <time
-                      className="text-xs text-[var(--text-blush-muted)]"
+                      className="text-xs text-[var(--muted-foreground)]"
                       dateTime={item.submittedAt}
                     >
                       {new Intl.DateTimeFormat("en-IN", {
@@ -122,7 +122,7 @@ export function ClubFeedbackPanel({
               ))}
             </ul>
             {feedback.responseCount > feedback.responses.length && (
-              <p className="mt-3 text-xs text-[var(--text-blush-muted)]">
+              <p className="mt-3 text-xs text-[var(--muted-foreground)]">
                 Showing the latest {feedback.responses.length} comments.
               </p>
             )}
@@ -131,7 +131,7 @@ export function ClubFeedbackPanel({
       ) : (
         <p
           role="status"
-          className="mt-4 text-sm text-[var(--text-blush-muted)]"
+          className="mt-4 text-sm text-[var(--muted-foreground)]"
         >
           Loading feedback…
         </p>

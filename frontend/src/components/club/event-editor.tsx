@@ -113,7 +113,7 @@ const defaults: Field[] = [
   },
 ];
 const control =
-  "w-full border-[var(--border-blush)] bg-[var(--surface-dark)] text-[var(--text-blush)]";
+  "w-full border-[var(--border)] bg-[var(--surface-panel)] text-[var(--foreground)]";
 
 const campusTime = new Intl.DateTimeFormat("en-SE", {
   timeZone: "Asia/Kolkata",
@@ -277,14 +277,14 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
   };
   return (
     <main className="mx-auto max-w-6xl px-5 py-9 md:px-10">
-      <header className="border-b border-[var(--border-blush)] pb-6">
+      <header className="border-b border-[var(--border)] pb-6">
         <a href="/club/portal" className="text-sm underline underline-offset-4">
           ← Club workspace
         </a>
-        <h1 className="mt-2 font-aalto text-5xl">
+        <h1 className="mt-2 font-display text-5xl">
           {initialEvent ? "Edit event" : "Create an event"}
         </h1>
-        <p className="mt-2 text-[var(--text-blush-muted)]">
+        <p className="mt-2 text-[var(--muted-foreground)]">
           Shape the event details, then publish directly to the campus listing.
         </p>
       </header>
@@ -294,7 +294,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
       >
         <div className="space-y-9">
           <section className="space-y-5">
-            <h2 className="font-aalto text-3xl">Event details</h2>
+            <h2 className="font-display text-3xl">Event details</h2>
             <label className="block text-sm">
               Event title
               <Input
@@ -425,15 +425,15 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
             />
           </section>
           <section
-            className="border-t border-[var(--border-blush)] pt-6"
+            className="border-t border-[var(--border)] pt-6"
             aria-labelledby="agenda-heading"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 id="agenda-heading" className="font-aalto text-3xl">
+                <h2 id="agenda-heading" className="font-display text-3xl">
                   Event agenda
                 </h2>
-                <p className="mt-1 text-sm text-[var(--text-blush-muted)]">
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                   Add sessions within the event dates. Times use India Standard
                   Time, and parallel tracks may overlap.
                 </p>
@@ -458,7 +458,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               </Button>
             </div>
             {agenda.length === 0 ? (
-              <p className="mt-4 text-sm text-[var(--text-blush-muted)]">
+              <p className="mt-4 text-sm text-[var(--muted-foreground)]">
                 No sessions added. The event dates remain the main schedule.
               </p>
             ) : (
@@ -466,7 +466,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
                 {agenda.map((session, index) => (
                   <article
                     key={session.id}
-                    className="grid gap-3 border border-[var(--border-blush)] bg-[var(--surface-dark)] p-4 sm:grid-cols-2"
+                    className="grid gap-3 border border-[var(--border)] bg-[var(--surface-panel)] p-4 sm:grid-cols-2"
                   >
                     <label className="text-sm sm:col-span-2">
                       Session title
@@ -571,11 +571,11 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               </div>
             )}
           </section>
-          <section className="border-t border-[var(--border-blush)] pt-6">
+          <section className="border-t border-[var(--border)] pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="font-aalto text-3xl">Registration form</h2>
-                <p className="mt-1 text-sm text-[var(--text-blush-muted)]">
+                <h2 className="font-display text-3xl">Registration form</h2>
+                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
                   Profile details are filled from the student account and may be
                   removed.
                 </p>
@@ -588,13 +588,13 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               {fields.map((field, index) => (
                 <article
                   key={field.id}
-                  className="border border-[var(--border-blush)] bg-[var(--surface-dark)] p-4"
+                  className="border border-[var(--border)] bg-[var(--surface-panel)] p-4"
                 >
                   <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
                     {field.profileKey ? (
                       <div>
                         <p className="text-sm">{field.label}</p>
-                        <p className="mt-1 text-xs text-[var(--text-blush-muted)]">
+                        <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                           Prefilled from student profile
                         </p>
                       </div>
@@ -659,7 +659,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
                           })
                         }
                         rows={3}
-                        className="mt-2 w-full rounded-md border border-[var(--border-blush)] bg-transparent p-2"
+                        className="mt-2 w-full rounded-md border border-[var(--border)] bg-transparent p-2"
                       />
                     </label>
                   )}
@@ -687,8 +687,8 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               ))}
             </div>
           </section>
-          <section className="border-t border-[var(--border-blush)] pt-6">
-            <h2 className="font-aalto text-3xl">Payments and attendance</h2>
+          <section className="border-t border-[var(--border)] pt-6">
+            <h2 className="font-display text-3xl">Payments and attendance</h2>
             <Check
               checked={paid}
               onChange={setPaid}
@@ -696,7 +696,7 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               detail="Collect a fee and request payment proof during registration."
             />
             {paid && (
-              <div className="mt-4 grid gap-4 border-l border-[var(--border-blush)] pl-4 sm:grid-cols-2">
+              <div className="mt-4 grid gap-4 border-l border-[var(--border)] pl-4 sm:grid-cols-2">
                 <label className="text-sm">
                   Fee in rupees
                   <Input
@@ -797,11 +797,11 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
             )}
           </section>
         </div>
-        <aside className="h-fit border-t-2 border-[var(--text-blush)] pt-4 lg:sticky lg:top-6">
-          <h2 className="font-aalto text-2xl">
+        <aside className="h-fit border-t-2 border-[var(--foreground)] pt-4 lg:sticky lg:top-6">
+          <h2 className="font-display text-2xl">
             {initialEvent?.status ?? "Ready to share?"}
           </h2>
-          <p className="mt-3 text-sm leading-6 text-[var(--text-blush-muted)]">
+          <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
             Save as a draft to keep working, or publish for RVCE students now.
           </p>
           {feedback && (
@@ -882,11 +882,11 @@ function Check({
         checked={checked}
         disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
-        className="mt-1 size-4 accent-[var(--text-blush)]"
+        className="mt-1 size-4 accent-[var(--foreground)]"
       />
       <span>
         <span className="text-sm">{title}</span>
-        <span className="mt-1 block text-sm text-[var(--text-blush-muted)]">
+        <span className="mt-1 block text-sm text-[var(--muted-foreground)]">
           {detail}
         </span>
       </span>

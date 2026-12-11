@@ -41,16 +41,16 @@ export function EventAgenda({ sessions }: { sessions: AgendaSession[] }) {
   return (
     <section
       aria-labelledby="event-agenda-heading"
-      className="border-t border-[var(--border-blush)] py-7"
+      className="border-t border-[var(--border)] py-7"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
         <h2
           id="event-agenda-heading"
-          className="font-aalto text-3xl sm:text-4xl"
+          className="font-display text-3xl sm:text-4xl"
         >
           Event agenda
         </h2>
-        <p className="text-xs text-[var(--text-blush-muted)]">
+        <p className="text-xs text-[var(--muted-foreground)]">
           All times India Standard Time
         </p>
       </div>
@@ -60,14 +60,14 @@ export function EventAgenda({ sessions }: { sessions: AgendaSession[] }) {
             key={key}
             aria-label={dayHeading.format(new Date(items[0].startTime))}
           >
-            <h3 className="border-b border-[var(--border-blush)] pb-2 font-[var(--font-space-grotesk)] text-sm">
+            <h3 className="border-b border-[var(--border)] pb-2 font-[var(--font-space-grotesk)] text-sm">
               {dayHeading.format(new Date(items[0].startTime))}
             </h3>
             <ol className="mt-2">
               {items.map((session) => (
                 <li
                   key={session.id}
-                  className="grid gap-2 border-b border-[var(--border-blush)] py-4 sm:grid-cols-[9rem_minmax(0,1fr)]"
+                  className="grid gap-2 border-b border-[var(--border)] py-4 sm:grid-cols-[9rem_minmax(0,1fr)]"
                 >
                   <p className="font-[var(--font-space-grotesk)] text-sm tabular-nums">
                     <time dateTime={session.startTime}>
@@ -85,12 +85,12 @@ export function EventAgenda({ sessions }: { sessions: AgendaSession[] }) {
                       {session.title}
                     </h4>
                     {session.venueName && (
-                      <p className="mt-1 wrap-anywhere text-sm text-[var(--text-blush-muted)]">
+                      <p className="mt-1 wrap-anywhere text-sm text-[var(--muted-foreground)]">
                         {session.venueName}
                       </p>
                     )}
                     {session.description && (
-                      <p className="mt-2 wrap-anywhere whitespace-pre-line text-sm leading-6 text-[var(--text-blush-muted)]">
+                      <p className="mt-2 wrap-anywhere whitespace-pre-line text-sm leading-6 text-[var(--muted-foreground)]">
                         {session.description}
                       </p>
                     )}

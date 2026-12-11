@@ -26,56 +26,16 @@
 
 ## Color Palette — MANDATORY
 
-All colors must use CSS variables defined in `app/globals.css`. **Never use raw hex codes in components.**
-
-```css
-:root {
-  --bg-cobalt: #4a32f9;          /* Primary background */
-  --text-blush: #fdcdd7;          /* Primary text on cobalt */
-  --text-blush-muted: rgba(253, 205, 215, 0.75);  /* Secondary text */
-  --border-blush: rgba(253, 205, 215, 0.4);        /* Subtle borders */
-  --border-blush-strong: #fdcdd7; /* Active/focus borders */
-}
-```
-
-### In Tailwind Classes
-
-Use Tailwind's arbitrary value syntax referencing CSS variables:
-```tsx
-// ✅ CORRECT — uses CSS variables
-<div className="bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
-
-// ✅ CORRECT — Tailwind classes mapped in globals.css or theme
-<div className="bg-cobalt text-blush">
-
-// ❌ WRONG — raw hex codes
-<div className="bg-[#4a32f9] text-[#fdcdd7]">
-
-// ❌ WRONG — inline styles
-<div style={{ backgroundColor: '#4a32f9' }}>
-```
-
-### Extended State Colors (for UI states only)
-
-| State | Hex | Tailwind |
-| --- | --- | --- |
-| Success | `#10b981` | `text-emerald-500` / `bg-emerald-500` |
-| Warning | `#f59e0b` | `text-amber-500` / `bg-amber-500` |
-| Error | `#ef4444` | `text-red-500` / `bg-red-500` |
-| Info | `#3b82f6` | `text-blue-500` / `bg-blue-500` |
-
----
+Use the semantic variables in `public/brand.css` and their Tailwind mappings in `app/globals.css`. Use `bg-background text-foreground` for the canvas, `bg-card text-card-foreground` for a raised surface, and `bg-primary text-primary-foreground` for a primary action. Use semantic status variables with explicit labels and give interactive controls a visible `outline-ring` focus state.
 
 ## Typography
 
-| Font | CSS Variable | Class | Usage |
+| Font | CSS variable | Class | Usage |
 | --- | --- | --- | --- |
-| **Aalto Display** | `--font-aalto-local` | `.font-aalto` | Hero headings, display text, brand moments |
-| **Inter** | `--font-inter` | Default body font | Body text, UI labels, navigation, forms |
-| **Space Grotesk** | `--font-space-grotesk` | `.font-sans-editorial` | Badges, tags, editorial labels |
+| Inter | `--font-inter` | `font-sans` | Body text, controls, labels, and navigation |
+| Space Grotesk | `--font-space-grotesk` | `font-display` | Headings, dates, and prominent figures |
 
-- Fonts are loaded in `app/layout.tsx` via `next/font/google` (Inter, Space Grotesk) and `next/font/local` (Aalto Display from `public/fonts/`).
-- **Never add new font files** without updating `layout.tsx` and this document.
+Both fonts load in `app/layout.tsx` via `next/font/google`. Update the design specification and the layout when adding a font.
 
 ---
 
@@ -157,9 +117,9 @@ interface EventCardProps {
 // 4. Component
 export function EventCard({ title, date, className }: EventCardProps) {
   return (
-    <div className={cn("rounded-xl bg-[var(--surface-dark)] p-6", className)}>
-      <h3 className="font-aalto text-2xl text-[var(--text-blush)]">{title}</h3>
-      <p className="text-[var(--text-blush-muted)]">{date}</p>
+    <div className={cn("rounded-xl bg-card p-6", className)}>
+      <h3 className="font-display text-2xl text-card-foreground">{title}</h3>
+      <p className="text-muted-foreground">{date}</p>
     </div>
   );
 }
@@ -171,7 +131,7 @@ export function EventCard({ title, date, className }: EventCardProps) {
   1. All component variants (`primary`, `outline`, `ghost`, etc.)
   2. All size variants (`sm`, `md`, `lg`)
   3. Interactive states (`hover`, `focus`, `isLoading`, `disabled`)
-  4. Proper contrast on the brand Cobalt (`#4a32f9`) and dark surface backgrounds.
+  4. Proper contrast on paper and any applicable dark surface.
 - Run local Storybook dev server with `npm run storybook`.
 - Test static Storybook production build with `npm run build:storybook`.
 

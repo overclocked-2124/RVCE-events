@@ -36,7 +36,7 @@ const meta = {
   args: { event, session: null },
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] p-6 text-[var(--text-blush)] sm:p-12">
+      <div className="min-h-screen bg-[var(--background)] p-6 text-[var(--foreground)] sm:p-12">
         <div className="mx-auto max-w-3xl">
           <Story />
         </div>

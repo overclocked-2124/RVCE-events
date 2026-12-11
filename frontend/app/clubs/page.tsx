@@ -14,10 +14,10 @@ export default async function ClubsPage() {
     clubs = await platformCall<PublicClub[]>("club-public-list");
   } catch {
     return (
-      <main className="min-h-[60vh] bg-[var(--bg-cobalt)] px-4 py-16 text-[var(--text-blush)] sm:px-8">
-        <section role="status" className="mx-auto max-w-3xl border-y border-[var(--border-blush)] py-8">
-          <h1 className="font-aalto text-4xl">Club pages are unavailable</h1>
-          <p className="mt-3 text-sm leading-6 text-[var(--text-blush-muted)]">We could not load the club directory just now. Refresh the page in a little while.</p>
+      <main className="min-h-[60vh] bg-[var(--background)] px-4 py-16 text-[var(--foreground)] sm:px-8">
+        <section role="status" className="mx-auto max-w-3xl border-y border-[var(--border)] py-8">
+          <h1 className="font-display text-4xl">Club pages are unavailable</h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">We could not load the club directory just now. Refresh the page in a little while.</p>
         </section>
       </main>
     );

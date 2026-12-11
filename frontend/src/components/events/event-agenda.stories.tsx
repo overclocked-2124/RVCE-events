@@ -5,7 +5,7 @@ const meta = {
   component: EventAgenda,
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] p-8 text-[var(--text-blush)]">
+      <div className="min-h-screen bg-[var(--background)] p-8 text-[var(--foreground)]">
         <Story />
       </div>
     ),

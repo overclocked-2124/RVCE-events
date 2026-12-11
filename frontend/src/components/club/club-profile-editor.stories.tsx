@@ -5,7 +5,7 @@ const meta = {
   title: "Clubs/ClubProfileEditor",
   component: ClubProfileEditor,
   tags: ["autodocs"],
-  decorators: [(Story) => <div className="min-h-screen bg-[var(--bg-cobalt)] p-5 text-[var(--text-blush)] sm:p-10"><div className="mx-auto max-w-5xl"><Story /></div></div>],
+  decorators: [(Story) => <div className="min-h-screen bg-[var(--background)] p-5 text-[var(--foreground)] sm:p-10"><div className="mx-auto max-w-5xl"><Story /></div></div>],
 } satisfies Meta<typeof ClubProfileEditor>;
 
 export default meta;

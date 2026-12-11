@@ -28,8 +28,8 @@ export default async function AuthErrorPage({ searchParams }: { searchParams: Pr
   };
   return (
     <main className="mx-auto max-w-4xl px-4 py-16 sm:px-8 sm:py-24">
-      <h1 className="max-w-2xl text-balance font-aalto text-5xl sm:text-7xl">{message.title}</h1>
-      <p className="mt-5 max-w-xl leading-7 text-[var(--text-blush-muted)]">{message.description}</p>
+      <h1 className="max-w-2xl text-balance font-display text-5xl sm:text-7xl">{message.title}</h1>
+      <p className="mt-5 max-w-xl leading-7 text-[var(--muted-foreground)]">{message.description}</p>
       <div className="mt-8 flex flex-wrap items-center gap-4">
         {reason !== "missing_config" && <a href="/api/auth/login" className={buttonVariants({ size: "hero" })}>Try RVCE sign-in</a>}
         <Link href="/events" className={buttonVariants({ size: "hero", variant: "outline" })}>Browse events</Link>

@@ -9,7 +9,7 @@ const meta: Meta<typeof LeaderboardTable> = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] p-6 text-[var(--text-blush)]">
+      <div className="min-h-screen bg-[var(--background)] p-6 text-[var(--foreground)]">
         <div className="mx-auto max-w-7xl">
           <Story />
         </div>

@@ -8,22 +8,22 @@ const meta = {
   tags: ["autodocs"],
  decorators: [
   (Story) => (
-    <div className="min-h-screen bg-[var(--bg-cobalt)] px-6 py-12 sm:px-10 lg:px-16">
+    <div className="min-h-screen bg-[var(--background)] px-6 py-12 sm:px-10 lg:px-16">
       <div className="w-full">
-        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-[var(--border-blush)] pb-8 sm:flex-row sm:items-end">
+        <div className="mb-12 flex flex-col justify-between gap-6 border-b border-[var(--border)] pb-8 sm:flex-row sm:items-end">
           <div>
-            <p className="font-sans-editorial text-xs font-semibold tracking-[0.22em] text-[var(--text-blush-muted)]">
+            <p className="font-sans-editorial text-xs font-semibold tracking-[0.22em] text-[var(--muted-foreground)]">
               RVCE EVENTS / 2026
             </p>
 
-            <h2 className="mt-4 font-aalto text-5xl leading-[0.85] text-[var(--text-blush)] sm:text-7xl">
+            <h2 className="mt-4 font-display text-5xl leading-[0.85] text-[var(--foreground)] sm:text-7xl">
               UPCOMING
               <br />
               EVENTS
             </h2>
           </div>
 
-          <p className="max-w-xs text-sm leading-6 text-[var(--text-blush-muted)]">
+          <p className="max-w-xs text-sm leading-6 text-[var(--muted-foreground)]">
             Discover competitions, workshops, hackathons and experiences
             happening across campus.
           </p>

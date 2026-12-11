@@ -79,31 +79,31 @@ export function ClubProfileEditor({ initialProfile }: { initialProfile?: Editabl
   }
 
   return (
-    <section aria-labelledby="public-profile-heading" className="mt-10 border-y border-[var(--border-blush)] py-6">
+    <section aria-labelledby="public-profile-heading" className="mt-10 border-y border-[var(--border)] py-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id="public-profile-heading" className="font-aalto text-3xl">Public club page</h2>
-          <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]">Add a short introduction and a link students can use to learn more about your club.</p>
+          <h2 id="public-profile-heading" className="font-display text-3xl">Public club page</h2>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">Add a short introduction and a link students can use to learn more about your club.</p>
         </div>
         {!loading && profile.slug && (
-          <Link href={`/clubs/${profile.slug}`} target="_blank" className="inline-flex min-h-10 items-center gap-2 text-sm underline underline-offset-4 hover:text-[var(--text-blush)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]">
+          <Link href={`/clubs/${profile.slug}`} target="_blank" className="inline-flex min-h-10 items-center gap-2 text-sm underline underline-offset-4 hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]">
             View public page <ExternalLink aria-hidden="true" className="size-4" />
           </Link>
         )}
       </div>
       {loading ? (
-        <p role="status" className="mt-5 text-sm text-[var(--text-blush-muted)]">Loading club profile…</p>
+        <p role="status" className="mt-5 text-sm text-[var(--muted-foreground)]">Loading club profile…</p>
       ) : (
         <form onSubmit={handleSubmit(save)} className="mt-5 grid max-w-3xl gap-5">
           <label className="grid gap-2 text-sm" htmlFor="club-description">
             Short description
-            <Textarea id="club-description" maxLength={500} rows={4} disabled={failed && !profile.slug} {...register("shortDescription")} placeholder="What does your club do?" className="min-h-28 resize-y bg-[var(--surface-dark)]" />
-            <span className="text-xs text-[var(--text-blush-muted)]">Up to 500 characters.</span>
+            <Textarea id="club-description" maxLength={500} rows={4} disabled={failed && !profile.slug} {...register("shortDescription")} placeholder="What does your club do?" className="min-h-28 resize-y bg-[var(--surface-panel)]" />
+            <span className="text-xs text-[var(--muted-foreground)]">Up to 500 characters.</span>
             {errors.shortDescription && <span className="text-sm text-[var(--feedback-error)]">{errors.shortDescription.message}</span>}
           </label>
           <label className="grid gap-2 text-sm" htmlFor="club-website">
             Website
-            <Input id="club-website" type="url" inputMode="url" autoComplete="url" disabled={failed && !profile.slug} {...register("websiteUrl")} placeholder="https://example.com" className="bg-[var(--surface-dark)]" />
+            <Input id="club-website" type="url" inputMode="url" autoComplete="url" disabled={failed && !profile.slug} {...register("websiteUrl")} placeholder="https://example.com" className="bg-[var(--surface-panel)]" />
             {errors.websiteUrl && <span className="text-sm text-[var(--feedback-error)]">{errors.websiteUrl.message}</span>}
           </label>
           {notice && <p role={failed ? "alert" : "status"} className={`text-sm ${failed ? "text-[var(--feedback-error)]" : "text-[var(--feedback-success)]"}`}>{notice}</p>}

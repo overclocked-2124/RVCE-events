@@ -102,7 +102,7 @@ Technology: TypeScript, React 19, Next.js 16 App Router.
 
 Responsibilities:
 - Acts as the **frontend for everything**: provides student/attendee discovery, registration, ticket viewing, and personal schedules alongside organizer event creation, approval tracking, and attendance scanning.
-- Enforces strict Cobalt (`#4a32f9`) and Blush (`#fdcdd7`) design tokens via Tailwind CSS v4 CSS variables.
+- Shares Campus Field Notes color and motion tokens through semantic CSS variables and Tailwind CSS v4.
 - Uses React Server Components by default for optimal page performance and SEO.
 - Maintains companion Storybook stories (`.stories.tsx`) for every reusable UI component.
 - Never directly imports raw protobuf stubs or calls backend gRPC ports.

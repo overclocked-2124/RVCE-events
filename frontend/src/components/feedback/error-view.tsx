@@ -49,7 +49,7 @@ export function ErrorView({ error, reset, homeHref = "/", className }: ErrorView
   return (
     <main
       className={cn(
-        "relative w-full min-h-dvh overflow-hidden bg-[var(--bg-cobalt)] text-[var(--text-blush)] flex items-center justify-center",
+        "relative w-full min-h-dvh overflow-hidden bg-[var(--background)] text-[var(--foreground)] flex items-center justify-center",
         className
       )}
     >
@@ -57,9 +57,9 @@ export function ErrorView({ error, reset, homeHref = "/", className }: ErrorView
         <a href={homeHref} className="pointer-events-auto flex items-start" aria-label="RVCE Events home">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/logos/rvce_logo_blush.png"
+            src="/logos/rvce_logo_white.png"
             alt="RVCE Logo"
-            className="h-10 sm:h-14 lg:h-22 w-auto block object-contain transition-opacity duration-300 hover:opacity-90"
+            className="brand-symbol block h-10 w-auto object-contain sm:h-12"
           />
         </a>
       </header>
@@ -67,23 +67,23 @@ export function ErrorView({ error, reset, homeHref = "/", className }: ErrorView
       <section className="relative z-10 flex w-full max-w-[46rem] flex-col items-center justify-center px-5 py-24 text-center sm:px-8">
         <TriangleAlert
           aria-hidden="true"
-          className="animate-float h-12 w-12 text-[var(--text-blush)] opacity-70 sm:h-16 sm:w-16"
+          className="size-10 text-destructive"
           strokeWidth={1.25}
         />
 
-        <h1 className="font-aalto mt-6 text-[12vw] sm:text-[8vw] lg:text-[5.4vw] leading-[0.88] uppercase text-[var(--text-blush)]">
-          Something Went Wrong
+        <h1 className="mt-5 font-display text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+          This page could not load
         </h1>
 
         <p
           role="alert"
-          className="mt-4 max-w-[34rem] text-sm leading-relaxed text-[var(--text-blush-muted)] sm:mt-5 sm:text-base"
+          className="mt-4 max-w-[34rem] text-sm leading-relaxed text-[var(--muted-foreground)] sm:mt-5 sm:text-base"
         >
           {message}
         </p>
 
         {error?.digest && (
-          <p className="font-sans-editorial mt-3 text-[0.65rem] uppercase text-[var(--text-blush-muted)]">
+          <p className="font-sans-editorial mt-3 text-[0.65rem] uppercase text-[var(--muted-foreground)]">
             Reference: {error.digest}
           </p>
         )}
@@ -91,7 +91,7 @@ export function ErrorView({ error, reset, homeHref = "/", className }: ErrorView
         <div className="mt-6 flex flex-col items-center gap-3 sm:mt-8 sm:flex-row sm:gap-4">
           <Button variant="default" size="hero" onClick={reset} disabled={!reset}>
             <RefreshCw aria-hidden="true" className="h-4 w-4" />
-            Try Again
+            Try again
           </Button>
           <Button
             variant="outline"

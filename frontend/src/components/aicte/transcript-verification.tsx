@@ -15,16 +15,16 @@ export function TranscriptVerification({
   const isVerified = status === "verified" && verification;
 
   return (
-    <main className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto flex min-h-screen max-w-3xl flex-col px-4 pb-12 pt-8 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="inline-flex w-fit items-center gap-2 text-sm text-[var(--text-blush-muted)] underline-offset-4 hover:text-[var(--text-blush)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)]"
+          className="inline-flex w-fit items-center gap-2 text-sm text-[var(--muted-foreground)] underline-offset-4 hover:text-[var(--foreground)] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-strong)]"
         >
           <ArrowLeft aria-hidden="true" className="size-4" /> RVCE Events
         </Link>
         <section aria-labelledby="verification-title" className="my-auto py-14">
-          <div className="mb-7 flex size-14 items-center justify-center border border-[var(--border-blush)] bg-[var(--surface-dark)]">
+          <div className="mb-7 flex size-14 items-center justify-center border border-[var(--border)] bg-[var(--surface-panel)]">
             {isVerified ? (
               <BadgeCheck
                 aria-hidden="true"
@@ -37,12 +37,12 @@ export function TranscriptVerification({
               />
             )}
           </div>
-          <p className="mb-3 text-sm text-[var(--text-blush-muted)]">
+          <p className="mb-3 text-sm text-[var(--muted-foreground)]">
             AICTE Activity Points Transcript
           </p>
           <h1
             id="verification-title"
-            className="max-w-xl font-aalto text-4xl leading-none sm:text-5xl"
+            className="max-w-xl font-display text-4xl leading-none sm:text-5xl"
           >
             {isVerified
               ? "Transcript verified"
@@ -50,7 +50,7 @@ export function TranscriptVerification({
                 ? "Transcript not found"
                 : "Verification unavailable"}
           </h1>
-          <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]">
+          <p className="mt-5 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
             {isVerified
               ? "This verification code matches an official transcript snapshot issued by RVCE Events. The details below are the public verification record."
               : status === "not_found"
@@ -59,9 +59,9 @@ export function TranscriptVerification({
           </p>
 
           {isVerified ? (
-            <dl className="mt-9 divide-y divide-[var(--border-blush)] border-y border-[var(--border-blush)]">
+            <dl className="mt-9 divide-y divide-[var(--border)] border-y border-[var(--border)]">
               <div className="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-4">
-                <dt className="text-xs text-[var(--text-blush-muted)]">
+                <dt className="text-xs text-[var(--muted-foreground)]">
                   Student
                 </dt>
                 <dd className="text-sm font-medium">
@@ -69,13 +69,13 @@ export function TranscriptVerification({
                 </dd>
               </div>
               <div className="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-4">
-                <dt className="text-xs text-[var(--text-blush-muted)]">USN</dt>
+                <dt className="text-xs text-[var(--muted-foreground)]">USN</dt>
                 <dd className="text-sm font-medium">
                   {verification.maskedUsn}
                 </dd>
               </div>
               <div className="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-4">
-                <dt className="text-xs text-[var(--text-blush-muted)]">
+                <dt className="text-xs text-[var(--muted-foreground)]">
                   Verified activity points
                 </dt>
                 <dd className="font-[family-name:var(--font-space-grotesk)] text-sm font-medium tabular-nums">
@@ -83,7 +83,7 @@ export function TranscriptVerification({
                 </dd>
               </div>
               <div className="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-4">
-                <dt className="text-xs text-[var(--text-blush-muted)]">
+                <dt className="text-xs text-[var(--muted-foreground)]">
                   Transcript issued
                 </dt>
                 <dd className="text-sm">
@@ -94,17 +94,17 @@ export function TranscriptVerification({
                 </dd>
               </div>
               <div className="grid gap-1 py-4 sm:grid-cols-[170px_1fr] sm:gap-4">
-                <dt className="text-xs text-[var(--text-blush-muted)]">
+                <dt className="text-xs text-[var(--muted-foreground)]">
                   Verification hash
                 </dt>
-                <dd className="break-all font-mono text-xs leading-5 text-[var(--text-blush-muted)]">
+                <dd className="break-all font-mono text-xs leading-5 text-[var(--muted-foreground)]">
                   {verification.hash}
                 </dd>
               </div>
             </dl>
           ) : (
             <div
-              className="mt-8 flex items-start gap-3 border-l-2 border-amber-300 px-4 py-3 text-sm text-[var(--text-blush-muted)]"
+              className="mt-8 flex items-start gap-3 border-l-2 border-amber-300 px-4 py-3 text-sm text-[var(--muted-foreground)]"
               role={status === "error" ? "alert" : "status"}
             >
               <FileCheck2
@@ -119,13 +119,13 @@ export function TranscriptVerification({
             </div>
           )}
 
-          <p className="mt-8 max-w-xl text-xs leading-5 text-[var(--text-blush-muted)]">
+          <p className="mt-8 max-w-xl text-xs leading-5 text-[var(--muted-foreground)]">
             Only the student’s name, masked USN, point total and target, issue
             date, and verification hash are shown publicly. The itemized
             activity record remains private.
           </p>
         </section>
-        <footer className="border-t border-[var(--border-blush)] pt-4 text-xs text-[var(--text-blush-muted)]">
+        <footer className="border-t border-[var(--border)] pt-4 text-xs text-[var(--muted-foreground)]">
           RVCE Events · Academic activity record verification
         </footer>
       </div>

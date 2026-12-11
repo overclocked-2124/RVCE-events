@@ -359,13 +359,13 @@ flowchart LR
 ### Epic 4: Public Event Catalog & Discovery
 
 #### Overview
-A lightning-fast, visually stunning public directory reflecting the official RVCE Cobalt (`#4a32f9`) & Blush (`#fdcdd7`) brand aesthetics.
+A fast public directory using the Campus Field Notes design system.
 
 #### Requirements & Acceptance Criteria
 
 | ID | Feature | Description | Acceptance Criteria | Priority |
 | --- | --- | --- | --- | --- |
-| **DISC-01** | Public Directory & AICTE Badges | Public grid of published events at `/events` with category chips, dates, venues, fee badges (Free / ₹XX), and "AICTE Eligible: X Pts" badges. | - Space Grotesk badges and Cobalt/Blush brand styling. | **P0 (Must Have)** |
+| **DISC-01** | Public Directory & AICTE Badges | Public grid of published events at `/events` with category chips, dates, venues, fee badges (Free / ₹XX), and "AICTE Eligible: X Pts" badges. | - Date-led event cards and readable admission and AICTE labels. | **P0 (Must Have)** |
 | **DISC-02** | Instant Search & Filter Engine | Search by event title, organizer club, tags, or description; filter by "AICTE Points Eligible", Free/Paid, Category, Date, and Venue. | - Debounced client-side search (< 100ms response).<br/>- URL query parameters synchronized (`/events?aicte=true&paid=false`). | **P0 (Must Have)** |
 | **DISC-03** | Shareable Social Cards (OpenGraph) | Dynamic OpenGraph meta tags generating rich preview cards when links are shared on WhatsApp, LinkedIn, or Twitter. | - Dynamic preview image with event title, date, venue, fee, and RVCE Events logo. | **P1 (Should Have)** |
 | **DISC-04** | Add-to-Calendar (.ics) | 1-click button on event detail page and email confirmation to add event directly to Google / Apple / Outlook Calendar. | - Generated standard `.ics` file containing exact start/end time, venue, and link. | **P0 (Must Have)** |
@@ -487,7 +487,7 @@ mindmap
       SHA-256 Ledger Hashes
       Secure Screenshot Storage
     Accessibility & Aesthetics
-      Cobalt & Blush Theme
+      Campus Field Notes Theme
       WCAG 2.1 AA Compliance
       Mobile-First Responsive Design
 ```
@@ -509,9 +509,9 @@ mindmap
 
 ### 7.4 Usability & Design System
 - Strictly adhere to the **RVCE Events Design System**:
-  - Primary Background: Cobalt (`--bg-cobalt` / `#4a32f9`)
-  - Primary Accent/Text: Blush (`--text-blush` / `#fdcdd7`)
-  - Typography: Aalto Display for hero typography, Inter for UI, Space Grotesk for badges, AICTE points, and ticket codes.
+  - Warm paper canvas with ink text, pine actions, and amber date markers.
+  - Space Grotesk headings and figures with Inter for interface text.
+  - Visible keyboard focus and reduced-motion support.
 - Mobile-First design: 85%+ of student interactions (browsing, registering, uploading payment screenshots, displaying tickets, scanning at doors) happen on smartphones.
 
 ---

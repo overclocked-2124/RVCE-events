@@ -63,7 +63,7 @@ const meta = {
   args: { events },
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] p-5 text-[var(--text-blush)] sm:p-10">
+      <div className="min-h-screen bg-[var(--background)] p-5 text-[var(--foreground)] sm:p-10">
         <Story />
       </div>
     ),

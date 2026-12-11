@@ -19,10 +19,10 @@ const snapshot: ScannerSnapshot = {
 const meta = {
   title: "Scanner/Volunteer portal",
   component: ScannerPortal,
-  parameters: { layout: "fullscreen", backgrounds: { default: "cobalt" } },
+  parameters: { layout: "fullscreen", backgrounds: { default: "paper" } },
   decorators: [
     (Story) => (
-      <div className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+      <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
         <Story />
       </div>
     ),

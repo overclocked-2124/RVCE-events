@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Inter, Space_Grotesk } from "next/font/google";
-import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import { getSession } from "@/src/bff/auth";
+import { SiteNavigation } from "@/src/components/site/site-navigation";
 import { buttonVariants } from "@/src/components/ui/button";
 import { cn } from "@/src/lib/utils";
 import "./globals.css";
@@ -16,11 +16,6 @@ const inter = Inter({
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
-  display: "swap",
-});
-const aalto = localFont({
-  src: "../public/fonts/aalto-display-personal-use.otf",
-  variable: "--font-aalto-local",
   display: "swap",
 });
 
@@ -48,12 +43,12 @@ const roleLinks: Record<string, typeof studentLinks> = {
     clubsLink,
   ],
   club: [
-    { href: "/club/portal", label: "Club workspace" },
+    { href: "/club/portal", label: "Club workspace", section: "/club" },
     studentLinks[0],
     clubsLink,
   ],
   admin: [
-    { href: "/admin/portal", label: "Administration" },
+    { href: "/admin/portal", label: "Administration", section: "/admin" },
     studentLinks[0],
     clubsLink,
   ],
@@ -75,12 +70,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        inter.variable,
-        spaceGrotesk.variable,
-        aalto.variable,
-        "font-sans",
-      )}
+      className={cn(inter.variable, spaceGrotesk.variable, "font-sans")}
     >
       <body className="flex min-h-dvh flex-col bg-background text-foreground antialiased">
         <a
@@ -89,7 +79,7 @@ export default async function RootLayout({
         >
           Skip to content
         </a>
-        <header className="border-b border-[var(--border-blush)]">
+        <header className="border-b border-[var(--border)]">
           <div className="mx-auto grid max-w-7xl grid-cols-[1fr_auto] items-center gap-x-4 px-4 pt-2 sm:flex sm:min-h-18 sm:px-8 sm:py-0 lg:px-12">
             <Link
               href="/"
@@ -97,27 +87,18 @@ export default async function RootLayout({
               className="inline-flex min-h-11 w-fit items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <Image
-                src="/logos/rvce_logo_blush.png"
+                src="/logos/rvce_logo_white.png"
                 alt=""
                 width={46}
                 height={20}
-                className="h-auto w-11"
+                className="brand-symbol h-auto w-11"
                 priority
               />
               <span className="font-[var(--font-space-grotesk)] text-base font-semibold tracking-tight">
                 RVCE Events
               </span>
             </Link>
-            <nav
-              aria-label="Main navigation"
-              className="col-span-2 row-start-2 flex flex-wrap items-center gap-x-5 sm:ml-6 sm:gap-x-7"
-            >
-              {links.map(({ href, label }) => (
-                <Link key={href} href={href} className={navLink}>
-                  {label}
-                </Link>
-              ))}
-            </nav>
+            <SiteNavigation links={links} />
             <div className="col-start-2 row-start-1 justify-self-end sm:ml-auto">
               {session ? (
                 <form action="/api/auth/logout" method="post">
@@ -149,15 +130,15 @@ export default async function RootLayout({
           {children}
         </div>
         {session?.role !== "scanner" && (
-          <footer className="border-t border-[var(--border-blush)]">
+          <footer className="border-t border-[var(--border)]">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-5 text-sm sm:px-8 lg:px-12">
               <p className="flex items-center gap-3">
                 <Image
-                  src="/logos/coding_club_logo_blush.png"
+                  src="/logos/coding_club_logo_white.png"
                   alt=""
                   width={35}
                   height={25}
-                  className="h-auto w-8"
+                  className="brand-symbol h-auto w-8"
                 />
                 Coding Club RVCE
               </p>

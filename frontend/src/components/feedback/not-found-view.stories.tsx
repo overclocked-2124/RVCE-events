@@ -7,7 +7,7 @@ const meta: Meta<typeof NotFoundView> = {
   tags: ["autodocs"],
   parameters: {
     layout: "fullscreen",
-    backgrounds: { default: "cobalt" },
+    backgrounds: { default: "paper" },
   },
   argTypes: {
     homeHref: { control: "text" },

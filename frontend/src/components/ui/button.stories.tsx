@@ -47,7 +47,7 @@ const meta: Meta<typeof Button> = {
 
   decorators: [
     (Story) => (
-      <div className="flex min-h-[160px] items-center justify-center bg-[var(--bg-cobalt)] p-8">
+      <div className="flex min-h-[160px] items-center justify-center bg-[var(--background)] p-8">
         <Story />
       </div>
     ),

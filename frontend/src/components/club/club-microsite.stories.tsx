@@ -49,7 +49,7 @@ const meta = {
   title: "Clubs/Public pages",
   component: ClubMicrosite,
   tags: ["autodocs"],
-  decorators: [(Story) => <div className="min-h-screen bg-[var(--bg-cobalt)]"><Story /></div>],
+  decorators: [(Story) => <div className="min-h-screen bg-[var(--background)]"><Story /></div>],
 } satisfies Meta<typeof ClubMicrosite>;
 
 export default meta;

@@ -9,7 +9,11 @@ import {
 } from "@/src/components/ui/native-select";
 import { EventGrid } from "./event-grid";
 import type { EventCardProps } from "./event-card";
-import type { PlatformEvent } from "./platform-event";
+import {
+  eventDateRangeLabel,
+  eventTimeLabel,
+  type PlatformEvent,
+} from "./platform-event";
 
 export interface EventsDirectoryProps {
   events: PlatformEvent[];
@@ -20,21 +24,11 @@ const toQuery = (params: URLSearchParams) =>
   params.toString() ? `?${params}` : "";
 
 function cardFor(event: PlatformEvent): EventCardProps {
-  const start = new Date(event.startTime);
   return {
     title: event.title,
     club: event.clubName,
-    date: new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(start),
-    time: new Intl.DateTimeFormat("en-IN", {
-      timeZone: "Asia/Kolkata",
-      hour: "numeric",
-      minute: "2-digit",
-    }).format(start),
+    date: eventDateRangeLabel(event.startTime, event.endTime),
+    time: eventTimeLabel(event.startTime),
     venue: event.venueName,
     category: event.category,
     points: event.aicteEligible ? event.aictePoints : 0,
@@ -151,26 +145,28 @@ export function EventsDirectory({
   const hasFilters = Boolean(params.size);
   return (
     <div>
-      <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4 border-y border-[var(--border-blush)] py-4 lg:grid-cols-[minmax(16rem,1.3fr)_repeat(4,minmax(9rem,1fr))]">
-        <label className="col-span-2 flex min-h-11 items-center gap-3 border border-[var(--border-blush)] px-3 lg:col-span-1 focus-within:border-[var(--border-blush-strong)]">
+      <div className="grid grid-cols-2 items-end gap-x-3 gap-y-3 rounded-2xl border border-border bg-card p-3 sm:p-4 lg:grid-cols-[minmax(12rem,1.4fr)_repeat(4,minmax(7.5rem,1fr))]">
+        <label className="col-span-2 flex min-h-11 min-w-0 items-center gap-2 rounded-lg border border-input bg-background px-3 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring lg:col-span-1">
           <Search
             aria-hidden="true"
-            className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+            className="size-4 shrink-0 text-[var(--muted-foreground)]"
           />
           <span className="sr-only">Search events</span>
           <Input
             value={draftQuery}
+            type="search"
+            autoComplete="off"
             onChange={(e) => setDraftQuery(e.target.value)}
-            placeholder="Search events, clubs, topics"
-            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0 placeholder:text-[var(--text-blush-muted)]"
+            placeholder="Search events or clubs"
+            className="h-11 min-w-0 flex-1 border-0 bg-transparent px-0 shadow-none focus-visible:ring-0"
           />
         </label>
-        <label className="grid gap-1 text-xs text-[var(--text-blush-muted)]">
+        <label className="grid gap-1 text-xs text-[var(--muted-foreground)]">
           <span>Category</span>
           <NativeSelect
             value={category}
             onChange={(e) => updateParam("category", e.target.value)}
-            className="w-full rounded-lg bg-[var(--surface-dark)] text-[var(--text-blush)] [&>select]:h-11"
+            className="w-full rounded-lg bg-[var(--surface-panel)] text-[var(--foreground)] [&>select]:h-11"
           >
             <NativeSelectOption value="">All categories</NativeSelectOption>
             {categories.map((item) => (
@@ -178,12 +174,12 @@ export function EventsDirectory({
             ))}
           </NativeSelect>
         </label>
-        <label className="grid gap-1 text-xs text-[var(--text-blush-muted)]">
+        <label className="grid gap-1 text-xs text-[var(--muted-foreground)]">
           <span>Venue</span>
           <NativeSelect
             value={venue}
             onChange={(e) => updateParam("venue", e.target.value)}
-            className="w-full rounded-lg bg-[var(--surface-dark)] text-[var(--text-blush)] [&>select]:h-11"
+            className="w-full rounded-lg bg-[var(--surface-panel)] text-[var(--foreground)] [&>select]:h-11"
           >
             <NativeSelectOption value="">All venues</NativeSelectOption>
             {venues.map((item) => (
@@ -191,41 +187,41 @@ export function EventsDirectory({
             ))}
           </NativeSelect>
         </label>
-        <label className="grid gap-1 text-xs text-[var(--text-blush-muted)]">
+        <label className="grid gap-1 text-xs text-[var(--muted-foreground)]">
           <span>Entry</span>
           <NativeSelect
             value={price}
             onChange={(e) => updateParam("price", e.target.value)}
-            className="w-full rounded-lg bg-[var(--surface-dark)] text-[var(--text-blush)] [&>select]:h-11"
+            className="w-full rounded-lg bg-[var(--surface-panel)] text-[var(--foreground)] [&>select]:h-11"
           >
             <NativeSelectOption value="">Any price</NativeSelectOption>
             <NativeSelectOption value="free">Free</NativeSelectOption>
             <NativeSelectOption value="paid">Paid</NativeSelectOption>
           </NativeSelect>
         </label>
-        <label className="grid gap-1 text-xs text-[var(--text-blush-muted)]">
+        <label className="grid gap-1 text-xs text-[var(--muted-foreground)]">
           <span>Date</span>
           <Input
             type="date"
             value={date}
             onChange={(e) => updateParam("date", e.target.value)}
-            className="h-11 w-full bg-[var(--surface-dark)] text-[var(--text-blush)] [color-scheme:dark]"
+            className="h-11 w-full bg-[var(--surface-panel)] text-[var(--foreground)]"
           />
         </label>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3 py-4">
-        <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 text-sm">
+        <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={aicte}
             onChange={(e) =>
               updateParam("aicte", e.target.checked ? "true" : "")
             }
-            className="size-4 accent-[var(--text-blush)]"
+            className="size-4 accent-primary focus-visible:outline-2 focus-visible:outline-offset-2"
           />
           AICTE points eligible
         </label>
-        <div className="flex items-center gap-4 text-sm text-[var(--text-blush-muted)]">
+        <div className="flex items-center gap-4 text-sm text-[var(--muted-foreground)]">
           <span aria-live="polite">
             {filtered.length} {filtered.length === 1 ? "event" : "events"}
           </span>
@@ -243,7 +239,7 @@ export function EventsDirectory({
                 setDraftQuery("");
                 setQuery("");
               }}
-              className="inline-flex min-h-10 items-center gap-1 underline underline-offset-4 hover:text-[var(--text-blush)]"
+              className="inline-flex min-h-10 items-center gap-1 underline underline-offset-4 hover:text-[var(--foreground)]"
             >
               <X aria-hidden="true" className="size-4" />
               Clear filters

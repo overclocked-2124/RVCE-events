@@ -15,23 +15,15 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: "cobalt",
+      default: "paper",
       values: [
         {
-          name: "cobalt",
-          value: "#4a32f9",
+          name: "paper",
+          value: "var(--background)",
         },
         {
-          name: "surface-dark",
-          value: "#1e1b4b",
-        },
-        {
-          name: "dark",
-          value: "#0f172a",
-        },
-        {
-          name: "light",
-          value: "#f8fafc",
+          name: "panel",
+          value: "var(--surface-panel)",
         },
       ],
     },

@@ -23,10 +23,10 @@ export default async function RegisterPage({
   } catch (error) {
     if (error instanceof PlatformApiError && error.status === 404) notFound();
     return (
-      <main className="min-h-[60vh] bg-[var(--bg-cobalt)] px-4 py-16 text-[var(--text-blush)] sm:px-8">
-        <section className="mx-auto max-w-3xl border-y border-[var(--border-blush)] py-8">
-          <h1 className="font-aalto text-4xl">Registration is unavailable</h1>
-          <p className="mt-3 text-sm leading-6 text-[var(--text-blush-muted)]">
+      <main className="min-h-[60vh] bg-[var(--background)] px-4 py-16 text-[var(--foreground)] sm:px-8">
+        <section className="mx-auto max-w-3xl border-y border-[var(--border)] py-8">
+          <h1 className="font-display text-4xl">Registration is unavailable</h1>
+          <p className="mt-3 text-sm leading-6 text-[var(--muted-foreground)]">
             We could not load this event right now. Return to the event page and
             try again shortly.
           </p>
@@ -45,24 +45,24 @@ export default async function RegisterPage({
   const open = eventIsRegistrationOpen(event);
 
   return (
-    <main className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+    <main className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-7 sm:px-8 sm:pt-10 lg:px-12">
         <Link
           href={`/events/${event.slug}`}
-          className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--text-blush-muted)] hover:text-[var(--text-blush)]"
+          className="inline-flex min-h-10 items-center gap-2 text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
         >
           <ArrowLeft aria-hidden="true" className="size-4" />
           Back to event
         </Link>
         <div className="mt-7 grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-14">
           <section>
-            <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
+            <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--muted-foreground)]">
               {event.clubName}
             </p>
-            <h1 className="mt-3 font-aalto text-5xl leading-[0.9] sm:text-6xl">
+            <h1 className="mt-3 font-display text-5xl leading-[0.9] sm:text-6xl">
               Register for {event.title}
             </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--text-blush-muted)]">
+            <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted-foreground)]">
               {open
                 ? event.registeredCount >= event.capacity
                   ? "Complete the form to join the waitlist. We’ll let you know if a place opens."
@@ -73,23 +73,23 @@ export default async function RegisterPage({
               {open ? (
                 <RegistrationForm event={event} session={session} />
               ) : (
-                <p className="border-y border-[var(--border-blush)] py-5 text-sm">
+                <p className="border-y border-[var(--border)] py-5 text-sm">
                   This event is no longer accepting registrations.
                 </p>
               )}
             </div>
           </section>
-          <aside className="self-start border-y border-[var(--border-blush)] py-5 lg:sticky lg:top-6 lg:border lg:p-5">
-            <p className="text-xs text-[var(--text-blush-muted)]">Your event</p>
-            <h2 className="mt-2 font-aalto text-3xl">{event.title}</h2>
-            <dl className="mt-5 space-y-4 border-y border-[var(--border-blush)] py-5 text-sm">
+          <aside className="self-start border-y border-[var(--border)] py-5 lg:sticky lg:top-6 lg:border lg:p-5">
+            <p className="text-xs text-[var(--muted-foreground)]">Your event</p>
+            <h2 className="mt-2 font-display text-3xl">{event.title}</h2>
+            <dl className="mt-5 space-y-4 border-y border-[var(--border)] py-5 text-sm">
               <div className="flex gap-3">
                 <CalendarDays
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Date
                   </dt>
                   <dd className="mt-1">{eventDateLabel(event.startTime)}</dd>
@@ -98,22 +98,22 @@ export default async function RegisterPage({
               <div className="flex gap-3">
                 <MapPin
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+                  className="size-4 shrink-0 text-[var(--muted-foreground)]"
                 />
                 <div>
-                  <dt className="text-xs text-[var(--text-blush-muted)]">
+                  <dt className="text-xs text-[var(--muted-foreground)]">
                     Venue
                   </dt>
                   <dd className="mt-1">{event.venueName}</dd>
                 </div>
               </div>
               <div className="flex justify-between gap-4">
-                <dt className="text-[var(--text-blush-muted)]">Entry</dt>
+                <dt className="text-[var(--muted-foreground)]">Entry</dt>
                 <dd>{event.isPaid ? `₹${event.feeAmount}` : "Free"}</dd>
               </div>
             </dl>
             {event.isPaid && (
-              <p className="mt-4 text-xs leading-5 text-[var(--text-blush-muted)]">
+              <p className="mt-4 text-xs leading-5 text-[var(--muted-foreground)]">
                 A payment screenshot is required. The club will verify your
                 payment before confirming your ticket.
               </p>

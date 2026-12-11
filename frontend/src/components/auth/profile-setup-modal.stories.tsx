@@ -16,7 +16,7 @@ const meta: Meta<typeof ProfileSetupModal> = {
      * the elevated dark surface (#1e1b4b) panel reads correctly against the
      * page-level background, matching the real app context.
      */
-    backgrounds: { default: "cobalt" },
+    backgrounds: { default: "paper" },
     layout: "fullscreen",
   },
   args: {

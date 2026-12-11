@@ -37,15 +37,15 @@ export default async function CounselorDashboardPage() {
         ? loadError.message
         : "The counselor roster is temporarily unavailable. Please try again.";
     return (
-      <main className="min-h-screen bg-[var(--bg-cobalt)] px-4 py-12 text-[var(--text-blush)] sm:px-6">
-        <section className="mx-auto max-w-6xl border-b border-[var(--border-blush)] pb-8">
-          <p className="mb-3 text-sm text-[var(--text-blush-muted)]">
+      <main className="min-h-screen bg-[var(--background)] px-4 py-12 text-[var(--foreground)] sm:px-6">
+        <section className="mx-auto max-w-6xl border-b border-[var(--border)] pb-8">
+          <p className="mb-3 text-sm text-[var(--muted-foreground)]">
             Faculty counselor
           </p>
-          <h1 className="font-aalto text-4xl">Proctee activity records</h1>
+          <h1 className="font-display text-4xl">Proctee activity records</h1>
           <p
             role="alert"
-            className="mt-5 max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]"
+            className="mt-5 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]"
           >
             {message}
           </p>

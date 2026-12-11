@@ -5,7 +5,7 @@ const meta = {
   component: ClubAccountRecovery,
   decorators: [
     (Story) => (
-      <div className="bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+      <div className="bg-[var(--background)] text-[var(--foreground)]">
         <Story />
       </div>
     ),

@@ -30,7 +30,7 @@ const meta = {
 
   decorators: [
   (Story) => (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-cobalt)] p-6 sm:p-10">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--background)] p-6 sm:p-10">
       <div className="w-full max-w-[620px]">
         <Story />
       </div>
