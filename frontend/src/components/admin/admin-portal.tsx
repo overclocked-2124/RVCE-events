@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -170,11 +171,16 @@ export function AdminPortal({
     );
   return (
     <main className="mx-auto min-h-screen max-w-7xl px-5 py-8 md:px-10">
-      <header className="border-b border-[var(--border-blush)] pb-6">
-        <h1 className="mt-2 font-aalto text-5xl">Campus operations</h1>
-        <p className="mt-2 text-[var(--text-blush-muted)]">
-          Provision clubs, maintain campus choices and inspect audit activity.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
+        <div>
+          <h1 className="mt-2 font-aalto text-5xl">Campus operations</h1>
+          <p className="mt-2 text-[var(--text-blush-muted)]">
+            Provision clubs, maintain campus choices and inspect audit activity.
+          </p>
+        </div>
+        <Button variant="outline" className="h-11 px-4" render={<Link href="/admin/analytics" />}>
+          Institutional reporting
+        </Button>
       </header>
       {message && (
         <p role="status" className="mt-4">

@@ -259,7 +259,7 @@ class PlatformEventOperations(
     ): Pair<Map<String, Any?>, Pair<UUID, String>?> =
         jdbc.query(
             """
-            SELECT e.*, c.name AS club_name,
+            SELECT e.*, c.name AS club_name, CASE WHEN c.is_active THEN c.slug END AS club_slug,
                 (SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count,
                 prior.id AS prior_id, prior.status AS prior_status
             FROM events e
@@ -373,14 +373,19 @@ class PlatformEventOperations(
                     "Payment mode and registration form cannot change while registrations exist",
                 )
             }
-            val previous = jdbc.queryForMap("SELECT title,venue_name,starts_at,ends_at FROM events WHERE id=:id", mapOf("id" to id))
+            val previous = jdbc.queryForMap("SELECT title,venue_name,starts_at,ends_at,agenda::text AS agenda FROM events WHERE id=:id", mapOf("id" to id))
+            val agenda = f["agenda"] ?: normalizeAgenda(
+                mapper.readTree(previous["agenda"] as String),
+                f["starts"] as OffsetDateTime,
+                f["ends"] as OffsetDateTime,
+            )
             val scheduleChanged =
                 previous["venue_name"].toString() != f["venue"].toString() ||
                     (previous["starts_at"] as java.sql.Timestamp).toInstant() != (f["starts"] as OffsetDateTime).toInstant() ||
                     (previous["ends_at"] as java.sql.Timestamp).toInstant() != (f["ends"] as OffsetDateTime).toInstant()
             jdbc.update(
-                """UPDATE events SET title=:title,description=:description,cover_image_url=:cover,category=:category,tags=CAST(:tags AS jsonb),venue_name=:venue,starts_at=:starts,ends_at=:ends,registration_deadline=:deadline,capacity=:capacity,waitlist_enabled=:waitlist,is_paid=:paid,fee_amount=:fee,upi_id=:upi,upi_qr_image_url=:upiQr,aicte_eligible=:eligible,aicte_points=:points,aicte_category=:aicteCategory,attendance_required=:attendance,scanner_username=COALESCE(:scanner,scanner_username),scanner_password_hash=COALESCE(:scannerHash,scanner_password_hash),form_schema=CAST(:schema AS jsonb),updated_at=now() WHERE id=:id""",
-                f + mapOf("id" to id, "club" to cid, "scannerHash" to (input.path("scannerPassword").textOrNull()?.let(passwords::encode))),
+                """UPDATE events SET title=:title,description=:description,cover_image_url=:cover,category=:category,tags=CAST(:tags AS jsonb),venue_name=:venue,starts_at=:starts,ends_at=:ends,registration_deadline=:deadline,capacity=:capacity,waitlist_enabled=:waitlist,is_paid=:paid,fee_amount=:fee,upi_id=:upi,upi_qr_image_url=:upiQr,aicte_eligible=:eligible,aicte_points=:points,aicte_category=:aicteCategory,attendance_required=:attendance,scanner_username=COALESCE(:scanner,scanner_username),scanner_password_hash=COALESCE(:scannerHash,scanner_password_hash),form_schema=CAST(:schema AS jsonb),agenda=CAST(:agenda AS jsonb),updated_at=now() WHERE id=:id""",
+                f + mapOf("id" to id, "club" to cid, "agenda" to agenda, "scannerHash" to (input.path("scannerPassword").textOrNull()?.let(passwords::encode))),
             )
             if (scheduleChanged) {
                 val updated = ownedEvent(actor, id.toString())
@@ -424,11 +429,12 @@ class PlatformEventOperations(
             val slug = slug(f["title"].toString()) + "-" + UUID.randomUUID().toString().take(8)
             val createdId =
                 jdbc.queryForObject(
-                    """INSERT INTO events(club_id,slug,title,description,cover_image_url,category,tags,venue_name,starts_at,ends_at,registration_deadline,capacity,waitlist_enabled,is_paid,fee_amount,upi_id,upi_qr_image_url,aicte_eligible,aicte_points,aicte_category,attendance_required,scanner_username,scanner_password_hash,form_schema) VALUES(:club,:slug,:title,:description,:cover,:category,CAST(:tags AS jsonb),:venue,:starts,:ends,:deadline,:capacity,:waitlist,:paid,:fee,:upi,:upiQr,:eligible,:points,:aicteCategory,:attendance,COALESCE(:scanner,'scanner'),:scannerHash,CAST(:schema AS jsonb)) RETURNING id""",
+                    """INSERT INTO events(club_id,slug,title,description,cover_image_url,category,tags,venue_name,starts_at,ends_at,registration_deadline,capacity,waitlist_enabled,is_paid,fee_amount,upi_id,upi_qr_image_url,aicte_eligible,aicte_points,aicte_category,attendance_required,scanner_username,scanner_password_hash,form_schema,agenda) VALUES(:club,:slug,:title,:description,:cover,:category,CAST(:tags AS jsonb),:venue,:starts,:ends,:deadline,:capacity,:waitlist,:paid,:fee,:upi,:upiQr,:eligible,:points,:aicteCategory,:attendance,COALESCE(:scanner,'scanner'),:scannerHash,CAST(:schema AS jsonb),CAST(:agenda AS jsonb)) RETURNING id""",
                     f +
                         mapOf(
                             "club" to cid,
                             "slug" to slug,
+                            "agenda" to (f["agenda"] ?: "[]"),
                             "scannerHash" to input.path("scannerPassword").textOrNull()?.let(passwords::encode),
                         ),
                     UUID::class.java,
@@ -1011,6 +1017,7 @@ class PlatformEventOperations(
         ) {
             throw PlatformFailure("INVALID_ARGUMENT", "Tags are invalid")
         }
+        val agenda = n.get("agenda")?.let { normalizeAgenda(it, starts, ends) }
         return mapOf(
             "title" to title,
             "description" to n.path("description").asText(""),
@@ -1039,8 +1046,41 @@ class PlatformEventOperations(
                     ?.takeIf(String::isNotBlank)
                     ?.take(100),
             "schema" to normalizeFormSchema(n.path("formSchema")),
+            "agenda" to agenda,
         )
     }
+
+    private fun normalizeAgenda(agenda: JsonNode, starts: OffsetDateTime, ends: OffsetDateTime): String {
+        if (!agenda.isArray || agenda.size() > 100) {
+            throw PlatformFailure("INVALID_ARGUMENT", "An agenda can have up to 100 sessions")
+        }
+        val ids = mutableSetOf<String>()
+        return mapper.writeValueAsString(agenda.map { session ->
+            val id = requiredText(session, "id").trim()
+            val title = requiredText(session, "title").trim()
+            val start = agendaTime(session, "startTime")
+            val end = agendaTime(session, "endTime")
+            if (!id.matches(Regex("[A-Za-z0-9_-]{1,100}")) || !ids.add(id) || title.length > 240 ||
+                !end.isAfter(start) || start.isBefore(starts) || end.isAfter(ends)
+            ) {
+                throw PlatformFailure("INVALID_ARGUMENT", "Agenda sessions need unique IDs, titles, and times within the event schedule")
+            }
+            val venue = session.path("venueName").textOrNull()?.trim()
+            val description = session.path("description").textOrNull()?.trim()
+            if ((venue?.length ?: 0) > 240 || (description?.length ?: 0) > 2000) {
+                throw PlatformFailure("INVALID_ARGUMENT", "Agenda session venue or description is too long")
+            }
+            mapOf("id" to id, "title" to title, "startTime" to start.toInstant().toString(),
+                "endTime" to end.toInstant().toString(), "venueName" to venue, "description" to description)
+        })
+    }
+
+    private fun agendaTime(session: JsonNode, field: String): OffsetDateTime =
+        try {
+            OffsetDateTime.parse(requiredText(session, field))
+        } catch (_: java.time.format.DateTimeParseException) {
+            throw PlatformFailure("INVALID_ARGUMENT", "Agenda session $field must be ISO 8601")
+        }
 
     private fun normalizeFormSchema(schema: JsonNode): String {
         val fields = formFields(schema)
@@ -1177,6 +1217,7 @@ class PlatformEventOperations(
                 "id" to rs.getObject("id").toString(),
                 "clubId" to rs.getObject("club_id").toString(),
                 "clubName" to rs.getString("club_name"),
+                "clubSlug" to rs.getString("club_slug"),
                 "slug" to rs.getString("slug"),
                 "title" to rs.getString("title"),
                 "description" to rs.getString("description"),
@@ -1199,6 +1240,7 @@ class PlatformEventOperations(
                 "aicteCategory" to rs.getString("aicte_category"),
                 "attendanceRequired" to rs.getBoolean("attendance_required"),
                 "formSchema" to schema,
+                "agenda" to mapper.readTree(rs.getString("agenda")),
                 "status" to rs.getString("status"),
                 "registrationClosed" to !rs.getBoolean("registration_open"),
             )
@@ -1391,7 +1433,7 @@ class PlatformEventOperations(
     private fun sha256(s: String) = MessageDigest.getInstance("SHA-256").digest(s.toByteArray()).joinToString("") { "%02x".format(it) }
 
     companion object {
-        private const val SELECT_EVENT = "SELECT e.*,c.name AS club_name,(SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count FROM events e JOIN clubs c ON c.id=e.club_id"
+        private const val SELECT_EVENT = "SELECT e.*,c.name AS club_name,CASE WHEN c.is_active THEN c.slug END AS club_slug,(SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count FROM events e JOIN clubs c ON c.id=e.club_id"
         private val ticketRandom = SecureRandom()
         private const val TICKET_COLUMNS =
             "r.id,r.event_id,r.ticket_code,r.status,r.form_responses,r.payment_screenshot_url,r.payment_utr," +

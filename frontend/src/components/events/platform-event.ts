@@ -3,6 +3,7 @@ export interface PlatformEvent {
   id: string;
   clubId: string;
   clubName: string;
+  clubSlug?: string | null;
   slug: string;
   title: string;
   description: string;
@@ -25,6 +26,7 @@ export interface PlatformEvent {
   aicteCategory?: string | null;
   attendanceRequired: boolean;
   formSchema: RegistrationField[];
+  agenda?: import("./event-agenda").AgendaSession[];
   status: "DRAFT" | "PUBLISHED" | "CANCELLED";
   registrationClosed: boolean;
 }

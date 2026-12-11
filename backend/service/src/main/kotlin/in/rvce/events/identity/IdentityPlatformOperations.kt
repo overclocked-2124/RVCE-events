@@ -2,6 +2,7 @@ package `in`.rvce.events.identity
 
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import `in`.rvce.events.aicte.ComplianceReport
 import `in`.rvce.events.notification.NotificationOutbox
 import `in`.rvce.events.service.PlatformActor
 import `in`.rvce.events.service.PlatformFailure
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
 import java.net.InetAddress
+import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -37,6 +39,7 @@ class IdentityPlatformOperations(
     private val mapper: ObjectMapper,
     private val notificationOutbox: NotificationOutbox,
     private val loginThrottle: LoginAttemptThrottle,
+    private val complianceReport: ComplianceReport,
     @Value("\${APP_ADMIN_USERNAME:}") private val bootstrapUsername: String,
     @Value("\${APP_ADMIN_PASSWORD:}") private val bootstrapPassword: String,
     @Value("\${APP_LEDGER_SECRET:}") private val ledgerSecret: String,
@@ -51,6 +54,10 @@ class IdentityPlatformOperations(
         setOf(
             "profile-get",
             "profile-save",
+            "club-public-list",
+            "club-public-detail",
+            "club-profile-get",
+            "club-profile-save",
             "club-login",
             "club-recovery",
             "club-reset",
@@ -63,6 +70,7 @@ class IdentityPlatformOperations(
             "admin-category-save",
             "catalog-options",
             "admin-audit",
+            "admin-compliance",
             "admin-assign",
             "ledger-me",
             "transcript-create",
@@ -82,6 +90,10 @@ class IdentityPlatformOperations(
         when (action) {
             "profile-get" -> profileGet(actor)
             "profile-save" -> profileSave(actor, input)
+            "club-public-list" -> clubPublicList()
+            "club-public-detail" -> clubPublicDetail(requiredText(input, "slug"))
+            "club-profile-get" -> clubProfileGet(actor)
+            "club-profile-save" -> clubProfileSave(actor, input)
             "club-login" -> clubLogin(actor, input)
             "club-recovery" -> clubRecovery(input)
             "club-reset" -> clubReset(input)
@@ -94,6 +106,10 @@ class IdentityPlatformOperations(
             "admin-category-save" -> adminCategorySave(actor, input)
             "catalog-options" -> catalogOptions()
             "admin-audit" -> adminAudit(actor)
+            "admin-compliance" -> {
+                requireAdmin(actor)
+                complianceReport.load(requiredText(input, "from"), requiredText(input, "through"))
+            }
             "admin-assign" -> adminAssign(actor, input)
             "ledger-me" -> ledgerMe(actor)
             "transcript-create" -> transcriptCreate(actor)
@@ -248,6 +264,110 @@ class IdentityPlatformOperations(
         if (actor.role !in setOf("student", "faculty")) throw PlatformFailure("PERMISSION_DENIED", "RVCE access required")
         val row = ensureUser(actor)
         return user(row)
+    }
+
+    private fun clubPublicList(): List<Map<String, Any?>> =
+        jdbc.query(
+            "SELECT slug,name,short_description,website_url FROM clubs WHERE is_active ORDER BY name,slug",
+            emptyMap<String, Any>(),
+        ) { rs, _ ->
+            mapOf(
+                "slug" to rs.getString("slug"),
+                "name" to rs.getString("name"),
+                "shortDescription" to rs.getString("short_description"),
+                "websiteUrl" to rs.getString("website_url"),
+            )
+        }
+
+    private fun clubPublicDetail(slug: String): Map<String, Any?> {
+        val profile =
+            jdbc.query(
+                "SELECT id,slug,name,short_description,website_url FROM clubs WHERE slug=:slug AND is_active",
+                mapOf("slug" to slug),
+            ) { rs, _ ->
+                mapOf(
+                    "id" to rs.getObject("id", UUID::class.java),
+                    "slug" to rs.getString("slug"),
+                    "name" to rs.getString("name"),
+                    "shortDescription" to rs.getString("short_description"),
+                    "websiteUrl" to rs.getString("website_url"),
+                )
+            }.firstOrNull() ?: throw PlatformFailure("NOT_FOUND", "Club not found")
+        val events =
+            jdbc.query(
+                """SELECT e.slug,e.title,e.description,e.cover_image_url,e.category,e.tags,e.venue_name,
+                    e.starts_at,e.ends_at,e.starts_at >= now() AS upcoming,e.capacity,e.is_paid,e.fee_amount,e.aicte_eligible,e.aicte_points,
+                    (SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count
+                    FROM events e WHERE e.club_id=:club AND e.status='PUBLISHED'
+                    ORDER BY e.starts_at DESC""".trimIndent(),
+                mapOf("club" to profile["id"]),
+            ) { rs, _ ->
+                mapOf(
+                    "slug" to rs.getString("slug"),
+                    "title" to rs.getString("title"),
+                    "description" to rs.getString("description"),
+                    "coverImageUrl" to rs.getString("cover_image_url"),
+                    "category" to rs.getString("category"),
+                    "tags" to mapper.readTree(rs.getString("tags")),
+                    "venueName" to rs.getString("venue_name"),
+                    "startTime" to rs.getObject("starts_at", OffsetDateTime::class.java).toInstant().toString(),
+                    "endTime" to rs.getObject("ends_at", OffsetDateTime::class.java).toInstant().toString(),
+                    "upcoming" to rs.getBoolean("upcoming"),
+                    "capacity" to rs.getInt("capacity"),
+                    "registeredCount" to rs.getInt("registered_count"),
+                    "isPaid" to rs.getBoolean("is_paid"),
+                    "feeAmount" to rs.getBigDecimal("fee_amount"),
+                    "aicteEligible" to rs.getBoolean("aicte_eligible"),
+                    "aictePoints" to rs.getInt("aicte_points"),
+                )
+            }
+        return profile.filterKeys { it != "id" } + mapOf("events" to events)
+    }
+
+    private fun clubProfileGet(actor: PlatformActor): Map<String, Any?> {
+        val club = activeClubId(actor)
+        return jdbc.query(
+            "SELECT slug,name,short_description,website_url FROM clubs WHERE id=:id",
+            mapOf("id" to club),
+        ) { rs, _ ->
+            mapOf(
+                "slug" to rs.getString("slug"),
+                "name" to rs.getString("name"),
+                "shortDescription" to rs.getString("short_description"),
+                "websiteUrl" to rs.getString("website_url"),
+            )
+        }.single()
+    }
+
+    private fun clubProfileSave(actor: PlatformActor, input: JsonNode): Map<String, Any?> {
+        val club = activeClubId(actor)
+        val description = input.path("shortDescription").asText("").trim()
+        if (description.length > 500) bad("Description must be 500 characters or fewer")
+        val website = input.path("websiteUrl").asText("").trim().takeIf(String::isNotEmpty)
+        if (website != null) {
+            val uri = try { URI(website) } catch (_: Exception) { null }
+            if (website.length > 2048 || uri == null || uri.scheme?.lowercase() !in setOf("http", "https") || uri.host.isNullOrBlank() || uri.userInfo != null) {
+                bad("Website must be a valid HTTP or HTTPS URL")
+            }
+        }
+        jdbc.update(
+            "UPDATE clubs SET short_description=:description,website_url=:website,updated_at=now() WHERE id=:id",
+            mapOf("description" to description, "website" to website, "id" to club),
+        )
+        return clubProfileGet(actor)
+    }
+
+    private fun activeClubId(actor: PlatformActor): UUID {
+        if (actor.role != "club") throw PlatformFailure("PERMISSION_DENIED", "Club access required")
+        val id = try { UUID.fromString(actor.id) } catch (_: Exception) {
+            jdbc.queryForObject(
+                "SELECT id FROM clubs WHERE lower(recovery_email)=lower(:email) AND is_active",
+                mapOf("email" to actor.email), UUID::class.java,
+            ) ?: throw PlatformFailure("PERMISSION_DENIED", "Active club account required")
+        }
+        val active = jdbc.queryForObject("SELECT is_active FROM clubs WHERE id=:id", mapOf("id" to id), Boolean::class.java)
+        if (active != true) throw PlatformFailure("PERMISSION_DENIED", "Active club account required")
+        return id
     }
 
     @Transactional

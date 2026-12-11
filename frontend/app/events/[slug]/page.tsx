@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { EventShareButton } from "@/src/components/events/event-share-button";
+import { EventAgenda } from "@/src/components/events/event-agenda";
 import {
   eventDateLabel,
   eventIsRegistrationOpen,
@@ -129,7 +130,17 @@ export default async function EventPage({ params }: Props) {
             </div>
             <header className="mt-7 border-b border-[var(--border-blush)] pb-7">
               <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
-                Hosted by {event.clubName}
+                Hosted by{" "}
+                {event.clubSlug ? (
+                  <Link
+                    className="inline-flex min-h-11 items-center font-medium text-foreground underline underline-offset-4"
+                    href={`/clubs/${event.clubSlug}`}
+                  >
+                    {event.clubName}
+                  </Link>
+                ) : (
+                  event.clubName
+                )}
               </p>
               <h1 className="mt-3 max-w-4xl font-aalto text-6xl leading-[0.88] sm:text-7xl lg:text-8xl">
                 {event.title}
@@ -149,6 +160,7 @@ export default async function EventPage({ params }: Props) {
                 {event.description}
               </p>
             </section>
+            {event.agenda && <EventAgenda sessions={event.agenda} />}
             {event.tags.length > 0 && (
               <ul
                 aria-label="Event topics"

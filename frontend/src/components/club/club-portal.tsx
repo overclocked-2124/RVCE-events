@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/src/components/ui/button";
 import { platformFetch } from "@/src/lib/platform-api";
+import { ClubProfileEditor } from "./club-profile-editor";
 
 const loginSchema = z.object({
   username: z.string().min(1, "Enter your club username"),
@@ -205,6 +206,7 @@ export function ClubPortal({ initialView = "login" }: ClubPortalProps) {
         <Metric icon={<Users />} label="Registrations" value="—" />
         <Metric icon={<ShieldCheck />} label="Payments to review" value="—" />
       </section>
+      <ClubProfileEditor />
       <section className="mt-10">
         <div className="flex items-center justify-between">
           <h2 className="font-aalto text-3xl">Your events</h2>

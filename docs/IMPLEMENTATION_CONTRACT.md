@@ -30,13 +30,20 @@ Frontend imports `platformFetch<T>(action, input?)` and `uploadAsset(file, purpo
 | club-reset | {token,password} | {ok:true}, consume single-use token |
 | club-events | {} | Event[] owned by club |
 | club-event | {id} | Event owned by club |
-| club-save | editor input | Event; create draft or update owned event |
+| club-save | editor input and optional `agenda` | Event; create draft or update owned event |
 | club-publish | {id} | Event |
 | club-close | {id} | Event |
 | club-cancel | {id,reason} | Event |
 | club-attendees | {eventId} | Ticket[] owned by club |
 | club-payment | {id,decision:"VERIFIED" or "REJECTED"} | Ticket |
 | club-report | {eventId} | {event:Event,attendees: array of {studentName,usn,checkedInAt,points}} for UI CSV export |
+| club-public-list | {} | Public club profiles for active clubs with slug, name, shortDescription, and websiteUrl |
+| club-public-detail | {slug} | Public club profile and published event card data including the upcoming flag |
+| club-profile-get | {} | Active organizer's public club profile |
+| club-profile-save | {shortDescription,websiteUrl?} | Updated public club profile |
+| feedback-status | {eventId} | {eventId,eventTitle,canSubmit,submitted,rating,comment,submittedAt,unavailableReason} for the signed-in student |
+| feedback-submit | {eventId,rating,comment?} | {id,eventId,rating,comment}; accepted once per confirmed attendee after the event ends |
+| club-feedback | {eventId} | {eventId,responseCount,averageRating,responses:{rating,comment,submittedAt}[]} for the owning club |
 | scanner-login | {eventSlug,username,password} | User for dedicated session, role scanner, id = event ID |
 | scanner-status | {query?,presence?:"all" or "present" or "absent"} | {eventTitle,checkedIn,total,attendees:ScannerAttendee[]} |
 | scanner-check-in | {ticketCode? or registrationId?} | {status:"CHECKED_IN" or "ALREADY_CHECKED_IN",studentName,usn,checkedInAt,checkedInBy,points} |
@@ -55,6 +62,7 @@ Frontend imports `platformFetch<T>(action, input?)` and `uploadAsset(file, purpo
 | admin-category-save | {id?,name} | {id,name} |
 | catalog-options | {} | {venues: array of {id,name}, categories: array of {id,name}} |
 | admin-audit | {} | Audit entry[] most recent first |
+| admin-compliance | {from,through} | {from,through,campus,departments,categories}; each aggregate row contains label, events, students, checkIns, awards, and points |
 | admin-assign | {studentEmail,facultyEmail,targetPoints?:75 or 100} | {ok:true}; provision or assign an institutional counselor and optionally set the verified student requirement |
 | asset-access | {assetUrl} | {allowed:boolean}; public when published as an event poster/UPI QR, or owning club/member can read its own supporting registration attachments |
 
@@ -67,3 +75,9 @@ Notification API inside the backend is `in.rvce.events.notification.Notification
 `uploadAsset(file, purpose)` posts FormData to `/api/assets` and returns a string URL. Purposes `cover`, `upi`, `payment`, `attachment`. The API checks role, file size, verified content type, BFF-owned path, and upload ownership. Use the returned URL in the platform action. A URL from this API can be used in an image element or download link. All asset GET requests enforce ownership/reference visibility and do not expose physical filenames.
 
 On successful `club-login`, `scanner-login`, or `admin-login`, the platform route installs the dedicated role session. Clear the session with `POST /api/auth/logout`. Google sign-in can use `/api/auth/login?returnTo=/...` with a local path. Development sign-in supports `/api/auth/mock?profile=student|faculty&returnTo=/...`. Session authority must remain server-side.
+
+Public events include `clubSlug` when their club is active, and `agenda` entries with `id`, `title`, `startTime`, `endTime`, `venueName`, and `description`. A club can publish up to 100 sessions per event. Sessions must fit within the event start and end, and parallel sessions may overlap. Omitting the agenda preserves the existing schedule on edit. Sending an empty array clears it.
+
+Feedback reminders queue once per eligible registration within 14 days after a published event ends. The scheduler skips registrations with a submitted rating. The reminder uses the notification outbox, and the organizer's view returns ratings and notes without attendee identifiers.
+
+Institutional reports use inclusive India Standard Time dates and count attendance by check-in time. Department totals use each student's saved department. AICTE category totals include only credited check-ins. Event and student counts are distinct within each group. The CSV contains the same aggregates as the dashboard.

@@ -23,6 +23,8 @@ const publicActions = new Set([
   "club-login",
   "club-recovery",
   "club-reset",
+  "club-public-list",
+  "club-public-detail",
   "admin-login",
   "scanner-login",
   "transcript-verify",
@@ -52,7 +54,7 @@ export async function POST(
     ]);
     // Internal authorization checks are callable only from server-side handlers.
     if (
-      !/^(?:profile-(?:get|save)|ticket-(?:register|list|cancel)|event-(?:list|detail)|catalog-options|club-[a-z-]+|scanner-(?:login|status|check-in)|ledger-me|transcript-(?:create|verify)|counselor-[a-z-]+|admin-[a-z-]+)$/.test(
+      !/^(?:profile-(?:get|save)|ticket-(?:register|list|cancel)|event-(?:list|detail)|catalog-options|club-[a-z-]+|scanner-(?:login|status|check-in)|ledger-me|transcript-(?:create|verify)|feedback-(?:status|submit)|counselor-[a-z-]+|admin-[a-z-]+)$/.test(
         action,
       )
     ) {

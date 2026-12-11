@@ -23,6 +23,14 @@ type Field = {
   options?: string[];
   profileKey?: "name" | "usn" | "email" | "department" | "phone";
 };
+type AgendaSession = {
+  id: string;
+  title: string;
+  startTime: string;
+  endTime: string;
+  venueName?: string;
+  description?: string;
+};
 type EventData = {
   id: string;
   title: string;
@@ -45,6 +53,7 @@ type EventData = {
   aicteCategory?: string;
   attendanceRequired: boolean;
   formSchema: Field[];
+  agenda?: AgendaSession[];
   status: "DRAFT" | "PUBLISHED" | "CANCELLED";
 };
 type Options = {
@@ -137,6 +146,13 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
   const [fields, setFields] = useState<Field[]>(
     initialEvent?.formSchema ?? defaults,
   );
+  const [agenda, setAgenda] = useState<AgendaSession[]>(() =>
+    (initialEvent?.agenda ?? []).map((session) => ({
+      ...session,
+      startTime: localDate(session.startTime),
+      endTime: localDate(session.endTime),
+    })),
+  );
   const [coverUrl, setCoverUrl] = useState(initialEvent?.coverImageUrl ?? "");
   const [qrUrl, setQrUrl] = useState(initialEvent?.upiQrImageUrl ?? "");
   const [waitlist, setWaitlist] = useState(
@@ -162,6 +178,8 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
           startTime: localDate(initialEvent.startTime),
           endTime: localDate(initialEvent.endTime),
           registrationDeadline: localDate(initialEvent.registrationDeadline),
+          upiId: initialEvent.upiId ?? "",
+          aicteCategory: initialEvent.aicteCategory ?? "",
         }
       : { capacity: 100, feeAmount: 0, aictePoints: 0 },
   });
@@ -222,9 +240,23 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
       aicteCategory: aicte ? values.aicteCategory : undefined,
       attendanceRequired: attendance || aicte,
       formSchema: fields,
+      agenda: agenda.map((session) => ({
+        ...session,
+        startTime: toInstant(session.startTime),
+        endTime: toInstant(session.endTime),
+      })),
     };
   }
   async function save(values: Values, publishNow: boolean) {
+    if (
+      agenda.some(
+        ({ title, startTime, endTime }) =>
+          !title.trim() || !startTime || !endTime,
+      )
+    ) {
+      setFeedback("Add a title, start time, and end time for each session.");
+      return;
+    }
     setBusy(true);
     setFeedback("");
     try {
@@ -311,6 +343,14 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
                   <NativeSelectOption value="">
                     Choose category
                   </NativeSelectOption>
+                  {initialEvent?.category &&
+                    !options.categories.some(
+                      ({ name }) => name === initialEvent.category,
+                    ) && (
+                      <NativeSelectOption value={initialEvent.category}>
+                        {initialEvent.category}
+                      </NativeSelectOption>
+                    )}
                   {options.categories.map((item) => (
                     <NativeSelectOption key={item.id} value={item.name}>
                       {item.name}
@@ -328,6 +368,14 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
                   className="mt-2 w-full"
                 >
                   <NativeSelectOption value="">Choose venue</NativeSelectOption>
+                  {initialEvent?.venueName &&
+                    !options.venues.some(
+                      ({ name }) => name === initialEvent.venueName,
+                    ) && (
+                      <NativeSelectOption value={initialEvent.venueName}>
+                        {initialEvent.venueName}
+                      </NativeSelectOption>
+                    )}
                   {options.venues.map((item) => (
                     <NativeSelectOption key={item.id} value={item.name}>
                       {item.name}
@@ -375,6 +423,153 @@ export function EventEditor({ initialEvent }: { initialEvent?: EventData }) {
               title="Enable waitlist"
               detail="Keep accepting interest after capacity is reached."
             />
+          </section>
+          <section
+            className="border-t border-[var(--border-blush)] pt-6"
+            aria-labelledby="agenda-heading"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 id="agenda-heading" className="font-aalto text-3xl">
+                  Event agenda
+                </h2>
+                <p className="mt-1 text-sm text-[var(--text-blush-muted)]">
+                  Add sessions within the event dates. Times use India Standard
+                  Time, and parallel tracks may overlap.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={agenda.length >= 100}
+                onClick={() =>
+                  setAgenda((items) => [
+                    ...items,
+                    {
+                      id: crypto.randomUUID(),
+                      title: "",
+                      startTime: "",
+                      endTime: "",
+                    },
+                  ])
+                }
+              >
+                Add session
+              </Button>
+            </div>
+            {agenda.length === 0 ? (
+              <p className="mt-4 text-sm text-[var(--text-blush-muted)]">
+                No sessions added. The event dates remain the main schedule.
+              </p>
+            ) : (
+              <div className="mt-5 space-y-3">
+                {agenda.map((session, index) => (
+                  <article
+                    key={session.id}
+                    className="grid gap-3 border border-[var(--border-blush)] bg-[var(--surface-dark)] p-4 sm:grid-cols-2"
+                  >
+                    <label className="text-sm sm:col-span-2">
+                      Session title
+                      <Input
+                        required
+                        value={session.title}
+                        onChange={(e) =>
+                          setAgenda((items) =>
+                            items.map((item, i) =>
+                              i === index
+                                ? { ...item, title: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className={`${control} mt-2 h-10`}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      Starts (IST)
+                      <Input
+                        required
+                        type="datetime-local"
+                        value={session.startTime}
+                        onChange={(e) =>
+                          setAgenda((items) =>
+                            items.map((item, i) =>
+                              i === index
+                                ? { ...item, startTime: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className={`${control} mt-2 h-10`}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      Ends (IST)
+                      <Input
+                        required
+                        type="datetime-local"
+                        value={session.endTime}
+                        onChange={(e) =>
+                          setAgenda((items) =>
+                            items.map((item, i) =>
+                              i === index
+                                ? { ...item, endTime: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className={`${control} mt-2 h-10`}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      Venue (optional)
+                      <Input
+                        value={session.venueName ?? ""}
+                        onChange={(e) =>
+                          setAgenda((items) =>
+                            items.map((item, i) =>
+                              i === index
+                                ? { ...item, venueName: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className={`${control} mt-2 h-10`}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      Description (optional)
+                      <Input
+                        value={session.description ?? ""}
+                        onChange={(e) =>
+                          setAgenda((items) =>
+                            items.map((item, i) =>
+                              i === index
+                                ? { ...item, description: e.target.value }
+                                : item,
+                            ),
+                          )
+                        }
+                        className={`${control} mt-2 h-10`}
+                      />
+                    </label>
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="outline"
+                      className="sm:col-span-2 sm:justify-self-end"
+                      onClick={() =>
+                        setAgenda((items) =>
+                          items.filter((_, i) => i !== index),
+                        )
+                      }
+                    >
+                      Remove session
+                    </Button>
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
           <section className="border-t border-[var(--border-blush)] pt-6">
             <div className="flex flex-wrap items-center justify-between gap-3">

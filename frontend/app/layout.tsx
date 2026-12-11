@@ -39,14 +39,24 @@ const studentLinks = [
   { href: "/my-tickets", label: "Tickets" },
   { href: "/profile/aicte", label: "AICTE points" },
 ];
+const clubsLink = { href: "/clubs", label: "Clubs" };
 
 const roleLinks: Record<string, typeof studentLinks> = {
   faculty: [
     { href: "/counselor/dashboard", label: "Counselor dashboard" },
     studentLinks[0],
+    clubsLink,
   ],
-  club: [{ href: "/club/portal", label: "Club workspace" }, studentLinks[0]],
-  admin: [{ href: "/admin", label: "Administration" }, studentLinks[0]],
+  club: [
+    { href: "/club/portal", label: "Club workspace" },
+    studentLinks[0],
+    clubsLink,
+  ],
+  admin: [
+    { href: "/admin/portal", label: "Administration" },
+    studentLinks[0],
+    clubsLink,
+  ],
   scanner: [{ href: "/scanner", label: "Event check-in" }],
 };
 
@@ -57,7 +67,11 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await getSession();
-  const links = roleLinks[session?.role ?? ""] ?? studentLinks;
+  const links = roleLinks[session?.role ?? ""] ?? [
+    studentLinks[0],
+    clubsLink,
+    ...studentLinks.slice(1),
+  ];
   return (
     <html
       lang="en"

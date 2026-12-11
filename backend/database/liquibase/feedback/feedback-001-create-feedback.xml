@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="feedback-001-create-feedback" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE SCHEMA IF NOT EXISTS feedback;
+
+            CREATE TABLE feedback.event_feedback (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                registration_id UUID NOT NULL UNIQUE REFERENCES registrations(id) ON DELETE CASCADE,
+                event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+                user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                rating SMALLINT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+                comment VARCHAR(1000),
+                submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+            CREATE INDEX event_feedback_event_submitted_idx ON feedback.event_feedback(event_id, submitted_at DESC);
+
+            CREATE TABLE feedback.reminder_dispatch (
+                registration_id UUID PRIMARY KEY REFERENCES registrations(id) ON DELETE CASCADE,
+                enqueued_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            );
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

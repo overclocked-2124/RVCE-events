@@ -50,6 +50,7 @@ export function TicketCard({
   const [qr, setQr] = useState("");
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState<number | null>(null);
   const [error, setError] = useState("");
   const canCancel = ticket.status !== "CANCELLED" && !ticket.checkedInAt;
   const canDisplayQr = Boolean(
@@ -80,6 +81,13 @@ export function TicketCard({
       active = false;
     };
   }, [canDisplayQr, ticket.ticketCode]);
+
+  useEffect(() => {
+    const updateNow = () => setNow(Date.now());
+    updateNow();
+    const interval = window.setInterval(updateNow, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   async function cancelTicket() {
     setBusy(true);
@@ -168,6 +176,16 @@ export function TicketCard({
               Contact the event club to resolve your payment before event
               check-in.
             </p>
+          )}
+        {ticket.checkedInAt &&
+          ticket.status === "CONFIRMED" &&
+          now !== null && Date.parse(ticket.endTime) <= now && (
+            <Link
+              href={`/my-tickets/feedback/${ticket.eventId}`}
+              className="mt-4 inline-flex min-h-10 items-center border-b border-[var(--border-blush-strong)] px-1 text-sm underline-offset-4 hover:bg-[var(--text-blush)] hover:text-[var(--bg-cobalt)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-blush-strong)]"
+            >
+              Share event feedback
+            </Link>
           )}
         {error && (
           <p role="alert" className="mt-4 text-sm text-[var(--text-error)]">

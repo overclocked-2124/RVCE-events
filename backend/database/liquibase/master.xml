@@ -14,4 +14,7 @@
     <include file="db/changelog/aicte/aicte-002-create-transcript-issuances.xml"/>
     <include file="db/changelog/aicte/aicte-003-transcript-snapshot.xml"/>
     <include file="db/changelog/admin/admin-002-create-login-throttle.xml"/>
+    <include file="db/changelog/event/event-002-add-agenda.xml"/>
+    <include file="db/changelog/identity/identity-004-club-public-profile.xml"/>
+    <include file="db/changelog/feedback/feedback-001-create-feedback.xml"/>
 </databaseChangeLog>

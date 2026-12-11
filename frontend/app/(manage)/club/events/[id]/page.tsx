@@ -2,6 +2,7 @@
 
 import { use, useEffect, useState } from "react";
 import { Button } from "@/src/components/ui/button";
+import { ClubFeedbackPanel } from "@/src/components/feedback/club-feedback-panel";
 import { platformFetch } from "@/src/lib/platform-api";
 
 type Event = {
@@ -190,6 +191,7 @@ export default function ManageEventPage({
           {error}
         </p>
       )}
+      <ClubFeedbackPanel eventId={id} />
       <section className="mt-8 border-t-2 border-[var(--text-blush)] pt-4">
         <h2 className="font-aalto text-3xl">Scanner access</h2>
         <p className="mt-2 text-sm text-[var(--text-blush-muted)]">
