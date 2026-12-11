@@ -834,6 +834,24 @@ class PlatformEventOperations(
                 "method" to if (code != null) "CAMERA_QR_SCAN" else "MANUAL_FALLBACK",
             ),
         ) { rs, _ -> rs.getObject("id", UUID::class.java) to checkNotNull(rs.isoTime("checked_in_at")) }.single()
+        if (code == null) {
+            jdbc.update(
+                """
+                INSERT INTO audit_logs (
+                    actor_id, actor_type, action, target_entity_type, target_entity_id, details, ip_address
+                ) VALUES (
+                    :event, 'scanner', 'ATTENDANCE_MANUAL_CHECK_IN', 'registration', :registration,
+                    CAST(:details AS jsonb), CAST(:ip AS inet)
+                )
+                """.trimIndent(),
+                mapOf(
+                    "event" to eid,
+                    "registration" to row["id"],
+                    "details" to mapper.writeValueAsString(mapOf("scannerUsername" to username, "attendanceId" to aid)),
+                    "ip" to actor.ipAddress.takeIf(String::isNotBlank),
+                ),
+            )
+        }
         var points = 0
         if (row["eligible"] ==
             true

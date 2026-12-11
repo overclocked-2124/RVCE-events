@@ -58,6 +58,7 @@ npm run build
 npx playwright install chromium
 NODE_PATH="$PWD/node_modules" RVCE_BASE_URL=http://127.0.0.1:3208 \
   RVCE_TEST_CLUB_USERNAME=demo-club RVCE_TEST_CLUB_PASSWORD=rvce-demo-club-2026 \
+  RVCE_TEST_ADMIN_USERNAME=demo-admin RVCE_TEST_ADMIN_PASSWORD=rvce-demo-admin-2026 \
   npx playwright test -c ../tests/playwright/playwright.config.ts
 ```
 

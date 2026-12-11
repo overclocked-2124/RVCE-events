@@ -26,6 +26,8 @@ type Transcript = { hash: string; ledger: { totalPoints: number } };
 const baseURL = process.env.RVCE_BASE_URL ?? "http://127.0.0.1:3208";
 const clubUsername = process.env.RVCE_TEST_CLUB_USERNAME;
 const clubPassword = process.env.RVCE_TEST_CLUB_PASSWORD;
+const adminUsername = process.env.RVCE_TEST_ADMIN_USERNAME;
+const adminPassword = process.env.RVCE_TEST_ADMIN_PASSWORD;
 const scannerUsername = `pw-scanner-${process.pid}`;
 const scannerPassword =
   process.env.RVCE_TEST_SCANNER_PASSWORD ?? "local-only-scanner-password";
@@ -153,14 +155,44 @@ test("club publish → dynamic registration → manual check-in, camera QR, poin
       scannerPage.getByRole("status").getByText("Checked in"),
     ).toBeVisible();
 
-    const duplicate = await action<{ status: string; checkedInBy: string }>(
-      scanner.api,
-      baseURL,
-      "scanner-check-in",
-      { registrationId: ticket.id },
-    );
+    const duplicate = await action<{
+      status: string;
+      checkedInBy: string;
+      checkedInAt: string;
+    }>(scanner.api, baseURL, "scanner-check-in", { registrationId: ticket.id });
     expect(duplicate.status).toBe("ALREADY_CHECKED_IN");
     expect(duplicate.checkedInBy).toBe(scannerUsername);
+    const forbiddenAudit = await scanner.api.post(
+      `${baseURL}/api/platform/admin-audit`,
+      { data: {} },
+    );
+    expect(forbiddenAudit.status()).toBe(403);
+    if (adminUsername && adminPassword) {
+      const admin = await roleSession(browser, baseURL);
+      try {
+        await action(admin.api, baseURL, "admin-login", {
+          username: adminUsername,
+          password: adminPassword,
+        });
+        const audit = await action<Array<{ action: string; targetId: string }>>(
+          admin.api,
+          baseURL,
+          "admin-audit",
+        );
+        const manualEntries = audit.filter(
+          ({ action, targetId }) =>
+            action === "ATTENDANCE_MANUAL_CHECK_IN" && targetId === ticket.id,
+        );
+        expect(manualEntries).toHaveLength(1);
+        expect(manualEntries[0]).toMatchObject({
+          actorId: event.id,
+          createdAt: duplicate.checkedInAt,
+          details: { scannerUsername, attendanceId: expect.any(String) },
+        });
+      } finally {
+        await admin.context.close();
+      }
+    }
     await expect(attendee.getByText("Present", { exact: true })).toBeVisible();
     const cameraQr = await QRCode.toDataURL(ticket.ticketCode!, {
       width: 300,
