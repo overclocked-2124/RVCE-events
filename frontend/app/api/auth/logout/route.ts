@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE_NAME } from "@/src/bff/auth/session";
+import { assertSameOrigin, platformErrorResponse } from "@/src/bff/request";
 
 export async function POST(request: NextRequest) {
+  try {
+    assertSameOrigin(request);
+  } catch (error) {
+    return platformErrorResponse(error);
+  }
   const isJson = request.headers.get("accept")?.includes("application/json");
 
   if (isJson) {
@@ -10,7 +16,7 @@ export async function POST(request: NextRequest) {
     return response;
   }
 
-  const response = NextResponse.redirect(new URL("/", request.url));
+  const response = NextResponse.redirect(new URL("/", request.url), 303);
   response.cookies.delete(SESSION_COOKIE_NAME);
   return response;
 }

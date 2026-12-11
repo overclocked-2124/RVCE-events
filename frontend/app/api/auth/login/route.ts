@@ -1,32 +1,34 @@
+import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { OAUTH_STATE_COOKIE_NAME, OAUTH_STATE_COOKIE_OPTIONS, INSTITUTIONAL_DOMAIN } from "@/src/bff/auth";
+import { safeReturnPath } from "@/src/bff/auth/return-path";
 
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+  const origin = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+  if (!clientId) return NextResponse.redirect(new URL("/?auth_error=missing_config", origin));
 
-  if (!clientId) {
-    console.error("Missing GOOGLE_CLIENT_ID in environment variables");
-    return NextResponse.redirect(new URL("/auth/error?reason=missing_config", request.url));
-  }
+  const state = randomBytes(24).toString("base64url");
+  const nonce = randomBytes(24).toString("base64url");
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const returnTo = safeReturnPath(request.nextUrl.searchParams.get("returnTo"));
 
-  const redirectUri = `${appUrl}/api/auth/callback/google`;
-  const state = crypto.randomUUID();
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.search = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: new URL("/api/auth/callback/google", origin).href,
+    response_type: "code",
+    scope: "openid email profile",
+    hd: INSTITUTIONAL_DOMAIN,
+    prompt: "select_account",
+    state,
+    nonce,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+  }).toString();
 
-  const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  googleAuthUrl.searchParams.set("client_id", clientId);
-  googleAuthUrl.searchParams.set("redirect_uri", redirectUri);
-  googleAuthUrl.searchParams.set("response_type", "code");
-  googleAuthUrl.searchParams.set("scope", "openid email profile");
-  googleAuthUrl.searchParams.set("hd", INSTITUTIONAL_DOMAIN);
-  googleAuthUrl.searchParams.set("prompt", "select_account");
-  googleAuthUrl.searchParams.set("state", state);
-  googleAuthUrl.searchParams.set("access_type", "online");
-
-  const response = NextResponse.redirect(googleAuthUrl.toString());
-
-  // Store CSRF state token in HttpOnly cookie
-  response.cookies.set(OAUTH_STATE_COOKIE_NAME, state, OAUTH_STATE_COOKIE_OPTIONS);
-
+  const response = NextResponse.redirect(url);
+  response.cookies.set(OAUTH_STATE_COOKIE_NAME, JSON.stringify({ state, nonce, verifier, returnTo }), OAUTH_STATE_COOKIE_OPTIONS);
   return response;
 }

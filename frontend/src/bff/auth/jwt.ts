@@ -38,7 +38,7 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
       algorithms: ["HS256"],
     });
 
-    if (payload && payload.user && payload.user.email) {
+    if (payload.user?.id && payload.user.name) {
       return payload.user;
     }
     return null;

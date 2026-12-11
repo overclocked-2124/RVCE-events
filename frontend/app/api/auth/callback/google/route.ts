@@ -1,132 +1,79 @@
+import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NextRequest, NextResponse } from "next/server";
 import {
-  OAUTH_STATE_COOKIE_NAME,
-  SESSION_COOKIE_NAME,
-  SESSION_COOKIE_OPTIONS,
-  createSessionToken,
-  validateInstitutionalEmail,
-  GoogleTokenResponse,
-  GoogleUserPayload,
-  SessionUser,
-  INSTITUTIONAL_DOMAIN,
+  OAUTH_STATE_COOKIE_NAME, SESSION_COOKIE_NAME, SESSION_COOKIE_OPTIONS, createSessionToken,
+  validateInstitutionalEmail, INSTITUTIONAL_DOMAIN, type GoogleTokenResponse, type GoogleUserPayload, type SessionUser,
 } from "@/src/bff/auth";
+import { safeReturnPath } from "@/src/bff/auth/return-path";
+import { platformCall } from "@/src/bff/clients/platform";
+
+const googleKeys = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
+type OAuthState = { state: string; nonce: string; verifier: string; returnTo: string };
 
 export async function GET(request: NextRequest) {
-  const searchParams = request.nextUrl.searchParams;
-  const code = searchParams.get("code");
-  const state = searchParams.get("state");
-  const error = searchParams.get("error");
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-
-  // 1. Check for OAuth errors from Google
-  if (error) {
-    console.error("Google OAuth returned error:", error);
-    const reason = error === "access_denied" ? "access_denied" : "oauth_failed";
-    return NextResponse.redirect(new URL(`/?auth_error=${reason}`, request.url));
+  const params = request.nextUrl.searchParams;
+  const origin = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+  const end = (destination: string) => {
+    const response = NextResponse.redirect(new URL(destination, origin));
+    response.cookies.delete(OAUTH_STATE_COOKIE_NAME);
+    return response;
+  };
+  if (params.has("error")) {
+    return end(params.get("error") === "access_denied" ? "/?auth_error=access_denied" : "/?auth_error=oauth_failed");
   }
-
-  // 2. Validate CSRF state parameter
-  const savedState = request.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
-  if (!state || !savedState || state !== savedState) {
-    console.error("OAuth state mismatch or missing CSRF token");
-    return NextResponse.redirect(new URL("/?auth_error=invalid_state", request.url));
+  let session: OAuthState | null = null;
+  try {
+    const cookie = request.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
+    if (cookie) session = JSON.parse(cookie) as OAuthState;
+  } catch {
+    return end("/?auth_error=invalid_state");
   }
-
-  if (!code) {
-    console.error("Missing authorization code in Google callback");
-    return NextResponse.redirect(new URL("/?auth_error=oauth_failed", request.url));
+  if (!session?.state || !session.nonce || !session.verifier || session.state !== params.get("state")) {
+    return end("/?auth_error=invalid_state");
   }
-
+  const code = params.get("code");
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-
-  if (!clientId || !clientSecret) {
-    console.error("Missing GOOGLE_CLIENT_ID or GOOGLE_CLIENT_SECRET in environment");
-    return NextResponse.redirect(new URL("/?auth_error=missing_config", request.url));
-  }
-
-  const redirectUri = `${appUrl}/api/auth/callback/google`;
+  if (!clientId || !clientSecret) return end("/?auth_error=missing_config");
+  if (!code) return end("/?auth_error=oauth_failed");
 
   try {
-    // 3. Exchange authorization code for tokens
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
       body: new URLSearchParams({
-        code,
-        client_id: clientId,
-        client_secret: clientSecret,
-        redirect_uri: redirectUri,
+        code, client_id: clientId, client_secret: clientSecret,
+        code_verifier: session.verifier,
+        redirect_uri: new URL("/api/auth/callback/google", origin).href,
         grant_type: "authorization_code",
       }),
+      signal: AbortSignal.timeout(8000),
     });
-
-    if (!tokenResponse.ok) {
-      const errorBody = await tokenResponse.text();
-      console.error("Failed to exchange code for token:", errorBody);
-      return NextResponse.redirect(new URL("/?auth_error=oauth_failed", request.url));
-    }
-
-    const tokens: GoogleTokenResponse = await tokenResponse.json();
-
-    // 4. Retrieve verified user info using the access token
-    const userInfoResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
-      headers: {
-        Authorization: `Bearer ${tokens.access_token}`,
-      },
+    if (!tokenResponse.ok) return end("/?auth_error=oauth_failed");
+    const tokens = await tokenResponse.json() as GoogleTokenResponse;
+    const { payload } = await jwtVerify<GoogleUserPayload>(tokens.id_token, googleKeys, {
+      algorithms: ["RS256"],
+      issuer: ["https://accounts.google.com", "accounts.google.com"],
+      audience: clientId,
     });
-
-    if (!userInfoResponse.ok) {
-      console.error("Failed to fetch Google userinfo");
-      return NextResponse.redirect(new URL("/?auth_error=oauth_failed", request.url));
+    const validation = validateInstitutionalEmail(payload.email, payload.hd);
+    if (payload.nonce !== session.nonce || !payload.sub || payload.email_verified !== true || !validation.valid) {
+      return end("/?auth_error=unauthorized_domain");
     }
-
-    const userInfo: GoogleUserPayload = await userInfoResponse.json();
-
-    // 5. Assert email is verified by Google (OpenID Connect requirement)
-    if (!userInfo.email_verified) {
-      console.warn(`Rejected unverified email: ${userInfo.email}`);
-      const response = NextResponse.redirect(
-        new URL("/?auth_error=unauthorized_domain", request.url)
-      );
-      response.cookies.delete(OAUTH_STATE_COOKIE_NAME);
-      return response;
-    }
-
-    // 6. Strict Institutional Email & Domain Verification (P0)
-    const validation = validateInstitutionalEmail(userInfo.email, userInfo.hd);
-    if (!validation.valid) {
-      console.warn(`Access denied for non-RVCE email: ${userInfo.email}, hd: ${userInfo.hd}`);
-      const response = NextResponse.redirect(
-        new URL("/?auth_error=unauthorized_domain", request.url)
-      );
-      // Clean up OAuth state cookie
-      response.cookies.delete(OAUTH_STATE_COOKIE_NAME);
-      return response;
-    }
-
-    // 7. Create session user and JWT
-    const sessionUser: SessionUser = {
-      id: userInfo.sub,
-      email: userInfo.email.toLowerCase(),
-      name: userInfo.name || userInfo.email.split("@")[0],
-      picture: userInfo.picture,
-      hd: userInfo.hd || INSTITUTIONAL_DOMAIN,
+    const identity: SessionUser = {
+      id: payload.sub,
+      email: payload.email.toLowerCase(),
+      name: payload.name || payload.email.split("@")[0],
+      picture: payload.picture,
+      hd: INSTITUTIONAL_DOMAIN,
       role: "student",
     };
-
-    const sessionToken = await createSessionToken(sessionUser);
-
-    // 8. Set session cookie and redirect to /
-    const response = NextResponse.redirect(new URL("/", request.url));
-    response.cookies.set(SESSION_COOKIE_NAME, sessionToken, SESSION_COOKIE_OPTIONS);
-    response.cookies.delete(OAUTH_STATE_COOKIE_NAME);
-
+    // Only institutional accounts designated in the platform can acquire faculty privileges.
+    const profile = await platformCall<{ role: string }>("profile-get", {}, { user: identity });
+    if (profile.role === "faculty") identity.role = "faculty";
+    const response = end(safeReturnPath(session.returnTo));
+    response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(identity), SESSION_COOKIE_OPTIONS);
     return response;
-  } catch (err) {
-    console.error("Unexpected error during Google OAuth callback:", err);
-    return NextResponse.redirect(new URL("/?auth_error=oauth_failed", request.url));
+  } catch {
+    return end("/?auth_error=oauth_failed");
   }
 }

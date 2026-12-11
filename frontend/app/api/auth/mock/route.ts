@@ -7,6 +7,8 @@ import {
   SessionUser,
 } from "@/src/bff/auth";
 
+import { safeReturnPath } from "@/src/bff/auth/return-path";
+
 const MOCK_PROFILES: Record<string, SessionUser> = {
   student: {
     id: "mock-student-101",
@@ -40,7 +42,11 @@ export async function GET(request: NextRequest) {
   }
 
   const profileKey = request.nextUrl.searchParams.get("profile") || "student";
-  const mockUser = MOCK_PROFILES[profileKey] || MOCK_PROFILES.student;
+  const fixture = process.env.RVCE_TEST_FIXTURES === "true" && /^load-[0-9]{1,4}$/.test(profileKey)
+    ? { ...MOCK_PROFILES.student, id: profileKey, name: `Load Test ${profileKey.slice(5)}`, email: `${profileKey}@rvce.edu.in` }
+    : null;
+  const mockUser = fixture ?? MOCK_PROFILES[profileKey];
+  if (!mockUser) return NextResponse.json({ error: "Unknown development profile." }, { status: 404 });
 
   // Run through domain validation assertion
   const validation = validateInstitutionalEmail(mockUser.email, mockUser.hd);
@@ -50,7 +56,7 @@ export async function GET(request: NextRequest) {
 
   // Issue session token and redirect to /
   const token = await createSessionToken(mockUser);
-  const response = NextResponse.redirect(new URL("/", request.url));
+  const response = NextResponse.redirect(new URL(safeReturnPath(request.nextUrl.searchParams.get("returnTo")), request.url));
   response.cookies.set(SESSION_COOKIE_NAME, token, SESSION_COOKIE_OPTIONS);
 
   return response;
