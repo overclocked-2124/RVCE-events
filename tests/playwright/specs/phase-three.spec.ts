@@ -257,7 +257,20 @@ test("published agendas, club directory, post-event feedback and institutional r
     ]);
 
     const feedback = await student.context.newPage();
-    await feedback.goto(`/my-tickets/feedback/${eventId}`);
+    await feedback.goto("/my-tickets");
+    const pastEvents = feedback.getByRole("region", { name: "Past events" });
+    const pastTicket = pastEvents
+      .getByRole("article")
+      .filter({ hasText: editor.title });
+    await expect(
+      pastTicket.getByText("Attended", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      pastTicket.getByRole("link", { name: "Download QR" }),
+    ).toHaveCount(0);
+    await pastTicket
+      .getByRole("link", { name: "Share event feedback" })
+      .click();
     await expect(
       feedback.getByRole("button", { name: "4 stars" }),
     ).toBeVisible();

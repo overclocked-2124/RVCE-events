@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, Ticket } from "lucide-react";
+import { ArrowRight, RotateCw, Ticket } from "lucide-react";
 import { getSession } from "@/src/bff/auth";
 import { platformCall } from "@/src/bff/clients/platform";
+import { buttonVariants } from "@/src/components/ui/button";
+import { cn } from "@/src/lib/utils";
 import { TicketCard } from "@/src/components/tickets/ticket-card";
 import type { PlatformTicket } from "@/src/components/events/platform-event";
 
@@ -37,6 +39,29 @@ export default async function MyTicketsPage() {
       </main>
     );
 
+  if (session.role !== "student")
+    return (
+      <main className="mx-auto min-h-[70vh] w-full max-w-4xl px-4 py-16 sm:px-8 lg:px-12">
+        <h1 className="font-display text-5xl font-semibold tracking-tight">
+          My tickets
+        </h1>
+        <p className="mt-4 max-w-lg text-muted-foreground">
+          Sign in with a student account to view your event tickets.
+        </p>
+        <form action="/api/auth/logout" method="post">
+          <button
+            type="submit"
+            className={cn(
+              buttonVariants({ variant: "outline" }),
+              "mt-5 min-h-11",
+            )}
+          >
+            Sign out
+          </button>
+        </form>
+      </main>
+    );
+
   let tickets: PlatformTicket[] = [];
   let failed = false;
   try {
@@ -45,23 +70,42 @@ export default async function MyTicketsPage() {
     failed = true;
   }
 
-  const active = tickets.filter((ticket) => ticket.status !== "CANCELLED");
-  const past = tickets.filter((ticket) => ticket.status === "CANCELLED");
-  const newestFirst = (a: PlatformTicket, b: PlatformTicket) =>
+  const now = Date.now();
+  const byStart = (a: PlatformTicket, b: PlatformTicket) =>
     Date.parse(a.startTime) - Date.parse(b.startTime);
+  const active = tickets.filter((ticket) => ticket.status !== "CANCELLED");
+  const sections = [
+    {
+      id: "upcoming",
+      title: "Upcoming events",
+      tickets: active
+        .filter((ticket) => Date.parse(ticket.endTime) > now)
+        .toSorted(byStart),
+    },
+    {
+      id: "past-events",
+      title: "Past events",
+      tickets: active
+        .filter((ticket) => Date.parse(ticket.endTime) <= now)
+        .toSorted((a, b) => byStart(b, a)),
+    },
+    {
+      id: "cancelled",
+      title: "Cancelled registrations",
+      tickets: tickets
+        .filter((ticket) => ticket.status === "CANCELLED")
+        .toSorted((a, b) => byStart(b, a)),
+    },
+  ];
 
   return (
     <main className="min-h-[70vh] bg-[var(--background)] text-[var(--foreground)]">
       <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:px-12">
-        <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--muted-foreground)]">
-          {session.name} · {session.email}
-        </p>
-        <h1 className="mt-3 font-display text-6xl leading-[0.9] sm:text-7xl">
+        <h1 className="font-display text-5xl font-semibold leading-none tracking-tight sm:text-6xl">
           My tickets
         </h1>
         <p className="mt-4 max-w-xl text-sm leading-6 text-[var(--muted-foreground)]">
-          Your event passes and registration updates live here. Keep the QR code
-          ready when you arrive.
+          Show the ticket QR at the entrance, or save a copy to use offline.
         </p>
         {failed ? (
           <section
@@ -69,9 +113,17 @@ export default async function MyTicketsPage() {
             className="mt-8 border-y border-[var(--border)] py-8"
           >
             <h2 className="font-display text-3xl">Tickets could not load</h2>
-            <p className="mt-2 text-sm text-[var(--muted-foreground)]">
-              Refresh this page to check again.
-            </p>
+            <form action="/my-tickets" method="get">
+              <button
+                type="submit"
+                className={cn(
+                  buttonVariants({ variant: "outline" }),
+                  "mt-4 min-h-11 gap-2",
+                )}
+              >
+                <RotateCw aria-hidden="true" /> Try again
+              </button>
+            </form>
           </section>
         ) : tickets.length === 0 ? (
           <section className="mt-8 border-y border-[var(--border)] py-10">
@@ -94,45 +146,33 @@ export default async function MyTicketsPage() {
           </section>
         ) : (
           <div className="mt-8 space-y-12">
-            {active.length > 0 && (
-              <section aria-labelledby="registrations">
-                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
-                  <h2
-                    id="registrations"
-                    className="font-display text-3xl sm:text-4xl"
-                  >
-                    Registrations
-                  </h2>
-                  <span className="text-xs text-[var(--muted-foreground)]">
-                    {active.length} {active.length === 1 ? "ticket" : "tickets"}
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  {active.toSorted(newestFirst).map((ticket) => (
-                    <TicketCard key={ticket.id} ticket={ticket} />
-                  ))}
-                </div>
-              </section>
-            )}
-            {past.length > 0 && (
-              <section aria-labelledby="cancelled-tickets">
-                <div className="mb-4 flex items-end justify-between gap-3 border-b border-[var(--border)] pb-3">
-                  <h2
-                    id="cancelled-tickets"
-                    className="font-display text-3xl sm:text-4xl"
-                  >
-                    Cancelled
-                  </h2>
-                  <span className="text-xs text-[var(--muted-foreground)]">
-                    {past.length} {past.length === 1 ? "ticket" : "tickets"}
-                  </span>
-                </div>
-                <div className="space-y-4">
-                  {past.toSorted(newestFirst).map((ticket) => (
-                    <TicketCard key={ticket.id} ticket={ticket} />
-                  ))}
-                </div>
-              </section>
+            {sections.map(
+              ({ id, title, tickets }) =>
+                tickets.length > 0 && (
+                  <section key={id} aria-labelledby={id}>
+                    <div className="mb-4 flex items-end justify-between gap-3 border-b border-border pb-3">
+                      <h2
+                        id={id}
+                        className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
+                      >
+                        {title}
+                      </h2>
+                      <span className="shrink-0 text-sm text-muted-foreground">
+                        {tickets.length}{" "}
+                        {tickets.length === 1 ? "ticket" : "tickets"}
+                      </span>
+                    </div>
+                    <div className="space-y-4">
+                      {tickets.map((ticket) => (
+                        <TicketCard
+                          key={ticket.id}
+                          ticket={ticket}
+                          eventEnded={Date.parse(ticket.endTime) <= now}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                ),
             )}
           </div>
         )}

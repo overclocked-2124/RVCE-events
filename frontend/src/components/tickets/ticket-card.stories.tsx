@@ -45,3 +45,10 @@ export const Waitlisted: Story = {
 export const Cancelled: Story = {
   args: { ticket: { ...ticket, status: "CANCELLED" } },
 };
+
+export const PastEvent: Story = {
+  args: {
+    ticket: { ...ticket, checkedInAt: ticket.startTime },
+    eventEnded: true,
+  },
+};

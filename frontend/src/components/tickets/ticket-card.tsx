@@ -36,22 +36,25 @@ const paymentStatus: Record<PlatformTicket["paymentStatus"], string> = {
 
 export function TicketCard({
   ticket: initialTicket,
+  eventEnded = false,
 }: {
   ticket: PlatformTicket;
+  eventEnded?: boolean;
 }) {
   const [ticket, setTicket] = useState(initialTicket);
   const [qr, setQr] = useState<{ code: string; data: string } | null>(null);
   const [qrFailed, setQrFailed] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
   const [cancelError, setCancelError] = useState("");
   const [pointerMotion, setPointerMotion] = useState(false);
   const keepRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLSpanElement>(null);
   const cancelled = useRef(false);
-  const canCancel = ticket.status !== "CANCELLED" && !ticket.checkedInAt;
+  const canCancel =
+    !eventEnded && ticket.status !== "CANCELLED" && !ticket.checkedInAt;
   const canDisplayQr = Boolean(
+    !eventEnded &&
     ticket.ticketCode &&
     ticket.status === "CONFIRMED" &&
     (ticket.paymentStatus === "FREE" || ticket.paymentStatus === "VERIFIED"),
@@ -79,13 +82,6 @@ export function TicketCard({
       active = false;
     };
   }, [canDisplayQr, ticket.ticketCode]);
-
-  useEffect(() => {
-    const updateNow = () => setNow(Date.now());
-    updateNow();
-    const interval = window.setInterval(updateNow, 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
 
   async function cancelTicket() {
     setBusy(true);
@@ -193,17 +189,14 @@ export function TicketCard({
               check-in.
             </p>
           )}
-        {ticket.checkedInAt &&
-          ticket.status === "CONFIRMED" &&
-          now !== null &&
-          Date.parse(ticket.endTime) <= now && (
-            <Link
-              href={`/my-tickets/feedback/${ticket.eventId}`}
-              className="mt-4 inline-flex min-h-10 items-center border-b border-[var(--border-strong)] px-1 text-sm underline-offset-4 hover:bg-primary hover:text-primary-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-strong)]"
-            >
-              Share event feedback
-            </Link>
-          )}
+        {ticket.checkedInAt && ticket.status === "CONFIRMED" && eventEnded && (
+          <Link
+            href={`/my-tickets/feedback/${ticket.eventId}`}
+            className="mt-4 inline-flex min-h-10 items-center border-b border-[var(--border-strong)] px-1 text-sm underline-offset-4 hover:bg-primary hover:text-primary-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--border-strong)]"
+          >
+            Share event feedback
+          </Link>
+        )}
         <AlertDialog.Root
           open={confirmCancel}
           onOpenChange={(open) => {
@@ -328,6 +321,7 @@ export function TicketCard({
         </div>
       )}
       {!canDisplayQr &&
+        !eventEnded &&
         (ticket.status === "WAITLISTED" ||
           ticket.paymentStatus === "PENDING_VERIFICATION") &&
         ticket.status !== "CANCELLED" && (
