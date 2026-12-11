@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="registration-003-order-capacity-locks" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            CREATE FUNCTION lock_registration_capacity_bucket(event UUID) RETURNS SMALLINT
+            LANGUAGE plpgsql VOLATILE AS $$
+            DECLARE
+                selected_bucket SMALLINT;
+            BEGIN
+                -- The caller holds the event lock. Other registrations can only
+                -- consume capacity while this transaction is active.
+                IF NOT EXISTS (
+                    SELECT 1 FROM registration_capacity_buckets
+                    WHERE event_id = event AND occupied < capacity
+                ) THEN
+                    RETURN NULL;
+                END IF;
+
+                BEGIN
+                    SELECT bucket INTO STRICT selected_bucket
+                    FROM registration_capacity_buckets
+                    WHERE event_id = event AND occupied < capacity
+                    ORDER BY bucket LIMIT 1 FOR NO KEY UPDATE SKIP LOCKED;
+                    RETURN selected_bucket;
+                EXCEPTION WHEN NO_DATA_FOUND THEN
+                    -- The subtransaction releases locks on stale candidates before
+                    -- the blocking pass starts over from the lowest bucket number.
+                    NULL;
+                END;
+
+                SELECT bucket INTO selected_bucket
+                FROM registration_capacity_buckets
+                WHERE event_id = event AND occupied < capacity
+                ORDER BY bucket LIMIT 1 FOR NO KEY UPDATE;
+                RETURN selected_bucket;
+            END;
+            $$;
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

@@ -114,33 +114,15 @@ class PlatformEventOperations(
     ): Map<String, Any?> {
         requireRole(actor, "student")
         val eventId = uuid(requiredText(input, "eventId"))
-        val user =
-            jdbc
-                .query(
-                    """
-                    SELECT id, full_name, usn, email, department, graduation_year
-                    FROM users WHERE email=:email AND usn IS NOT NULL
-                    """.trimIndent(),
-                    mapOf("email" to actor.email.lowercase()),
-                ) { rs, _ ->
-                    mapOf(
-                        "id" to rs.getObject("id"),
-                        "name" to rs.getString("full_name"),
-                        "usn" to rs.getString("usn"),
-                        "email" to rs.getString("email"),
-                        "department" to rs.getString("department"),
-                        "graduationYear" to rs.getObject("graduation_year"),
-                    )
-                }.firstOrNull()
-                ?: throw PlatformFailure("INVALID_ARGUMENT", "Complete your student profile before registering")
-        val (event, prior) = lockRegistration(eventId, user["id"] as UUID)
+        val (event, user, prior) = lockRegistration(eventId, actor.email.lowercase())
+        val studentId = user.getValue("id") as UUID
         if (event["status"] != "PUBLISHED" ||
             event["registrationClosed"] == true ||
             (event["registrationDeadline"] as? String)?.let { OffsetDateTime.parse(it).isBefore(OffsetDateTime.now()) } == true
         ) {
             throw PlatformFailure("FAILED_PRECONDITION", "Registration is closed")
         }
-        if (prior) activeTicket(eventId, user["id"] as UUID)?.let { return it }
+        if (prior) activeTicket(eventId, studentId)?.let { return it }
         validateAnswers(event["formSchema"], input.path("answers"), user)
         val proof = input.path("paymentScreenshotUrl").textOrNull()
         val utr =
@@ -165,7 +147,7 @@ class PlatformEventOperations(
         val answer = jdbc.query(
             """
             WITH seat AS MATERIALIZED (
-                SELECT COALESCE(($AVAILABLE_BUCKET SKIP LOCKED), ($AVAILABLE_BUCKET)) AS bucket
+                SELECT lock_registration_capacity_bucket(:event) AS bucket
             ), saved AS (
                 INSERT INTO registrations (
                     event_id, user_id, ticket_code, status, form_responses,
@@ -189,7 +171,7 @@ class PlatformEventOperations(
             """.trimIndent(),
             mapOf(
                 "event" to eventId,
-                "user" to user["id"],
+                "user" to studentId,
                 "code" to code,
                 "waitlist" to (event["waitlistEnabled"] == true),
                 "answers" to mapper.writeValueAsString(input.path("answers")),
@@ -201,7 +183,7 @@ class PlatformEventOperations(
         if (answer == null) {
             // If another request booked for this student, return its committed ticket.
             // The inventory trigger only counts rows that the upsert actually writes.
-            return activeTicket(eventId, user["id"] as UUID)
+            return activeTicket(eventId, studentId)
                 ?: throw PlatformFailure("FAILED_PRECONDITION", "Event is full")
         }
         val waitlist = answer["status"] == "WAITLISTED"
@@ -218,35 +200,65 @@ class PlatformEventOperations(
         return answer
     }
 
+    private data class RegistrationContext(
+        val event: Map<String, Any?>,
+        val student: Map<String, Any?>,
+        val hasTicket: Boolean,
+    )
+
     private fun lockRegistration(
         eventId: UUID,
-        studentId: UUID,
-    ): Pair<Map<String, Any?>, Boolean> =
-        jdbc.query(
+        email: String,
+    ): RegistrationContext {
+        val params = mapOf("id" to eventId, "email" to email)
+        val context = jdbc.query(
             """
             SELECT e.title,e.slug,e.status,e.registration_open,e.registration_deadline,e.form_schema,
                 e.starts_at,e.ends_at,e.venue_name,e.waitlist_enabled,e.is_paid,
+                u.id AS student_id,u.full_name,u.usn,u.email,u.department,
                 prior.id IS NOT NULL AS has_ticket
             FROM events e
-            LEFT JOIN registrations prior ON prior.event_id=e.id AND prior.user_id=:user AND prior.status<>'CANCELLED'
+            JOIN users u ON u.email=:email AND u.usn IS NOT NULL
+            LEFT JOIN registrations prior ON prior.event_id=e.id AND prior.user_id=u.id AND prior.status<>'CANCELLED'
             WHERE e.id=:id FOR SHARE OF e
             """.trimIndent(),
-            mapOf("id" to eventId, "user" to studentId),
+            params,
         ) { rs, _ ->
-            mapOf(
-                "title" to rs.getString("title"),
-                "slug" to rs.getString("slug"),
-                "status" to rs.getString("status"),
-                "registrationClosed" to !rs.getBoolean("registration_open"),
-                "registrationDeadline" to rs.isoTime("registration_deadline"),
-                "formSchema" to formFields(mapper.readTree(rs.getString("form_schema"))),
-                "startTime" to rs.isoTime("starts_at"),
-                "endTime" to rs.isoTime("ends_at"),
-                "venueName" to rs.getString("venue_name"),
-                "waitlistEnabled" to rs.getBoolean("waitlist_enabled"),
-                "isPaid" to rs.getBoolean("is_paid"),
-            ) to rs.getBoolean("has_ticket")
-        }.firstOrNull() ?: throw PlatformFailure("NOT_FOUND", "Event not found")
+            RegistrationContext(
+                mapOf(
+                    "title" to rs.getString("title"),
+                    "slug" to rs.getString("slug"),
+                    "status" to rs.getString("status"),
+                    "registrationClosed" to !rs.getBoolean("registration_open"),
+                    "registrationDeadline" to rs.isoTime("registration_deadline"),
+                    "formSchema" to formFields(mapper.readTree(rs.getString("form_schema"))),
+                    "startTime" to rs.isoTime("starts_at"),
+                    "endTime" to rs.isoTime("ends_at"),
+                    "venueName" to rs.getString("venue_name"),
+                    "waitlistEnabled" to rs.getBoolean("waitlist_enabled"),
+                    "isPaid" to rs.getBoolean("is_paid"),
+                ),
+                mapOf(
+                    "id" to rs.getObject("student_id", UUID::class.java),
+                    "name" to rs.getString("full_name"),
+                    "usn" to rs.getString("usn"),
+                    "email" to rs.getString("email"),
+                    "department" to rs.getString("department"),
+                ),
+                rs.getBoolean("has_ticket"),
+            )
+        }.firstOrNull()
+        if (context != null) return context
+        val validProfile = jdbc.queryForObject(
+            "SELECT EXISTS(SELECT 1 FROM users WHERE email=:email AND usn IS NOT NULL)",
+            params,
+            Boolean::class.java,
+        )
+        if (validProfile != true) {
+            throw PlatformFailure("INVALID_ARGUMENT", "Complete your student profile before registering")
+        }
+        throw PlatformFailure("NOT_FOUND", "Event not found")
+    }
 
     private fun activeTicket(eventId: UUID, studentId: UUID): Map<String, Any?>? =
         jdbc.query(
@@ -1388,7 +1400,7 @@ class PlatformEventOperations(
         private val AVAILABLE_BUCKET = """
             SELECT bucket FROM registration_capacity_buckets
             WHERE event_id=:event AND occupied<capacity
-            ORDER BY occupied,bucket LIMIT 1 FOR NO KEY UPDATE
+            ORDER BY bucket LIMIT 1 FOR NO KEY UPDATE
         """.trimIndent()
         private const val SELECT_EVENT = "SELECT e.*,c.name AS club_name,CASE WHEN c.is_active THEN c.slug END AS club_slug,(SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count FROM events e JOIN clubs c ON c.id=e.club_id"
         private val ticketRandom = SecureRandom()

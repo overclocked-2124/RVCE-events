@@ -69,7 +69,7 @@ RVCE_BASE_URL=http://127.0.0.1:3208 RVCE_TEST_CLUB_USERNAME=demo-club \
   RVCE_TEST_CLUB_PASSWORD=rvce-demo-club-2026 node tests/playwright/capacity-load.mjs
 ```
 
-The default event has 20 seats. Set `RVCE_LOAD_CAPACITY=500` to measure a burst where all 500 students receive a seat. For latency checks against a production-mode frontend, point `RVCE_BASE_URL` at that local server and `RVCE_FIXTURE_BASE_URL` at the dev console with test fixtures enabled. Both consoles need to use the same backend and local session signing key.
+The default event has 20 seats. Set `RVCE_LOAD_CAPACITY=500` to measure a burst where all 500 students receive a seat. To run Playwright or the load check against a locally built production-mode frontend, point `RVCE_BASE_URL` at that server and `RVCE_FIXTURE_BASE_URL` at the dev console with test fixtures enabled. Use `localhost` for both URLs so the browser accepts secure session cookies over loopback HTTP. Give both consoles the same local session signing key. The fixture console issues the student session cookie. The production-mode console handles all tested platform actions.
 
 The environment variables above identify local fixtures. Use a disposable database for browser and load tests. These tests create events and attendance records.
 

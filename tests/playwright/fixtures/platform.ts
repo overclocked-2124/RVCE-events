@@ -22,8 +22,9 @@ export async function signInMockStudent(
   baseURL: string,
   profile = "student",
 ) {
+  const fixtureBase = process.env.RVCE_FIXTURE_BASE_URL ?? baseURL;
   const response = await session.api.get(
-    `${baseURL}/api/auth/mock?profile=${encodeURIComponent(profile)}&returnTo=/events`,
+    `${fixtureBase}/api/auth/mock?profile=${encodeURIComponent(profile)}&returnTo=/events`,
     { maxRedirects: 0 },
   );
   expect([302, 307]).toContain(response.status());

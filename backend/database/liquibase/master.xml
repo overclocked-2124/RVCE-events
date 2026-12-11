@@ -18,4 +18,5 @@
     <include file="db/changelog/identity/identity-004-club-public-profile.xml"/>
     <include file="db/changelog/feedback/feedback-001-create-feedback.xml"/>
     <include file="db/changelog/registration/registration-002-capacity-buckets.xml"/>
+    <include file="db/changelog/registration/registration-003-order-capacity-locks.xml"/>
 </databaseChangeLog>
