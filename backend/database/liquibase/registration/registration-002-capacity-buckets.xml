@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.27.xsd">
+    <changeSet id="registration-002-capacity-buckets" author="rvce-events">
+        <sql splitStatements="false"><![CDATA[
+            -- Each event has 16 independently lockable capacity lanes. The constraints
+            -- make it impossible for a lane to hold more registrations than its share.
+            CREATE TABLE registration_capacity_buckets (
+                event_id UUID NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+                bucket SMALLINT NOT NULL CHECK (bucket BETWEEN 0 AND 15),
+                capacity INTEGER NOT NULL CHECK (capacity >= 0),
+                occupied INTEGER NOT NULL DEFAULT 0 CHECK (occupied >= 0 AND occupied <= capacity),
+                PRIMARY KEY (event_id, bucket)
+            );
+
+            ALTER TABLE registrations ADD COLUMN capacity_bucket SMALLINT;
+
+            -- Abort instead of silently normalizing a database whose confirmed count
+            -- already exceeds the event's declared capacity.
+            DO $$
+            BEGIN
+                IF EXISTS (
+                    SELECT 1
+                    FROM events e
+                    LEFT JOIN (
+                        SELECT event_id, count(*)::INTEGER AS confirmed_count
+                        FROM registrations
+                        WHERE status = 'CONFIRMED'
+                        GROUP BY event_id
+                    ) r ON r.event_id = e.id
+                    WHERE COALESCE(r.confirmed_count, 0) > e.capacity
+                ) THEN
+                    RAISE EXCEPTION 'Cannot create registration capacity buckets: confirmed registrations exceed event capacity';
+                END IF;
+            END;
+            $$;
+
+            -- Stable ordering keeps the initial lane assignment reproducible.
+            WITH ranked AS (
+                SELECT id, ((row_number() OVER (PARTITION BY event_id ORDER BY registered_at, id) - 1) % 16)::SMALLINT AS bucket
+                FROM registrations
+                WHERE status = 'CONFIRMED'
+            )
+            UPDATE registrations r
+            SET capacity_bucket = ranked.bucket
+            FROM ranked
+            WHERE r.id = ranked.id;
+
+            -- Populate occupancy and capacity together to satisfy the constraint
+            -- throughout the migration, including for already-confirmed tickets.
+            WITH counts AS (
+                SELECT event_id, capacity_bucket AS bucket, count(*)::INTEGER AS occupied
+                FROM registrations
+                WHERE status = 'CONFIRMED'
+                GROUP BY event_id, capacity_bucket
+            ), totals AS (
+                SELECT event_id, sum(occupied)::INTEGER AS occupied FROM counts GROUP BY event_id
+            )
+            INSERT INTO registration_capacity_buckets(event_id, bucket, capacity, occupied)
+            SELECT e.id, lanes.bucket,
+                COALESCE(c.occupied, 0) + ((e.capacity - COALESCE(t.occupied, 0)) / 16)
+                    + CASE WHEN lanes.bucket < ((e.capacity - COALESCE(t.occupied, 0)) % 16) THEN 1 ELSE 0 END,
+                COALESCE(c.occupied, 0)
+            FROM events e
+            CROSS JOIN generate_series(0, 15) AS lanes(bucket)
+            LEFT JOIN totals t ON t.event_id = e.id
+            LEFT JOIN counts c ON c.event_id = e.id AND c.bucket = lanes.bucket;
+
+            ALTER TABLE registrations
+                ADD CONSTRAINT registrations_capacity_bucket_fk
+                    FOREIGN KEY (event_id, capacity_bucket)
+                    REFERENCES registration_capacity_buckets(event_id, bucket),
+                ADD CONSTRAINT registrations_capacity_bucket_status_ck
+                    CHECK ((status = 'CONFIRMED') = (capacity_bucket IS NOT NULL));
+
+            CREATE FUNCTION initialize_event_capacity_buckets() RETURNS trigger
+            LANGUAGE plpgsql AS $$
+            BEGIN
+                IF TG_OP = 'INSERT' THEN
+                    INSERT INTO registration_capacity_buckets(event_id, bucket, capacity, occupied)
+                    SELECT NEW.id, lanes.bucket::SMALLINT,
+                           (NEW.capacity / 16) + CASE WHEN lanes.bucket < (NEW.capacity % 16) THEN 1 ELSE 0 END,
+                           0
+                    FROM generate_series(0, 15) AS lanes(bucket);
+                    RETURN NEW;
+                END IF;
+
+                -- A capacity reduction may not revoke already occupied places.
+                IF EXISTS (
+                    SELECT 1 FROM registration_capacity_buckets
+                    WHERE event_id = NEW.id
+                    GROUP BY event_id
+                    HAVING sum(occupied) > NEW.capacity
+                ) THEN
+                    RAISE EXCEPTION 'Event capacity cannot be lower than its confirmed registration count';
+                END IF;
+
+                UPDATE registration_capacity_buckets b
+                SET capacity = b.occupied
+                    + ((NEW.capacity - totals.total_occupied) / 16)
+                    + CASE WHEN b.bucket < ((NEW.capacity - totals.total_occupied) % 16) THEN 1 ELSE 0 END
+                FROM (
+                    SELECT event_id, sum(occupied)::INTEGER AS total_occupied
+                    FROM registration_capacity_buckets
+                    WHERE event_id = NEW.id
+                    GROUP BY event_id
+                ) totals
+                WHERE b.event_id = NEW.id;
+                RETURN NEW;
+            END;
+            $$;
+
+            CREATE TRIGGER events_capacity_buckets_after_insert
+                AFTER INSERT ON events
+                FOR EACH ROW EXECUTE FUNCTION initialize_event_capacity_buckets();
+            CREATE TRIGGER events_capacity_buckets_after_capacity_update
+                AFTER UPDATE OF capacity ON events
+                FOR EACH ROW WHEN (OLD.capacity IS DISTINCT FROM NEW.capacity)
+                EXECUTE FUNCTION initialize_event_capacity_buckets();
+
+            CREATE FUNCTION maintain_registration_bucket_occupancy() RETURNS trigger
+            LANGUAGE plpgsql AS $$
+            BEGIN
+                IF TG_OP = 'INSERT' THEN
+                    IF NEW.status = 'CONFIRMED' THEN
+                        UPDATE registration_capacity_buckets
+                        SET occupied = occupied + 1
+                        WHERE event_id = NEW.event_id AND bucket = NEW.capacity_bucket;
+                    END IF;
+                    RETURN NEW;
+                ELSIF TG_OP = 'DELETE' THEN
+                    IF OLD.status = 'CONFIRMED' THEN
+                        UPDATE registration_capacity_buckets
+                        SET occupied = occupied - 1
+                        WHERE event_id = OLD.event_id AND bucket = OLD.capacity_bucket;
+                    END IF;
+                    RETURN OLD;
+                END IF;
+
+                IF OLD.status = 'CONFIRMED' AND (NEW.status <> 'CONFIRMED' OR NEW.capacity_bucket IS DISTINCT FROM OLD.capacity_bucket) THEN
+                    UPDATE registration_capacity_buckets
+                    SET occupied = occupied - 1
+                    WHERE event_id = OLD.event_id AND bucket = OLD.capacity_bucket;
+                END IF;
+                IF NEW.status = 'CONFIRMED' AND (OLD.status <> 'CONFIRMED' OR NEW.capacity_bucket IS DISTINCT FROM OLD.capacity_bucket) THEN
+                    UPDATE registration_capacity_buckets
+                    SET occupied = occupied + 1
+                    WHERE event_id = NEW.event_id AND bucket = NEW.capacity_bucket;
+                END IF;
+                RETURN NEW;
+            END;
+            $$;
+
+            -- Row triggers run only for rows actually inserted/updated/deleted, so an
+            -- INSERT ... ON CONFLICT that takes its UPDATE branch is counted once.
+            CREATE TRIGGER registrations_bucket_occupancy_after_insert_update
+                AFTER INSERT OR UPDATE OF status, capacity_bucket ON registrations
+                FOR EACH ROW EXECUTE FUNCTION maintain_registration_bucket_occupancy();
+            CREATE TRIGGER registrations_bucket_occupancy_after_delete
+                AFTER DELETE ON registrations
+                FOR EACH ROW EXECUTE FUNCTION maintain_registration_bucket_occupancy();
+        ]]></sql>
+    </changeSet>
+</databaseChangeLog>

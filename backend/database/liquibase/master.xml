@@ -17,4 +17,5 @@
     <include file="db/changelog/event/event-002-add-agenda.xml"/>
     <include file="db/changelog/identity/identity-004-club-public-profile.xml"/>
     <include file="db/changelog/feedback/feedback-001-create-feedback.xml"/>
+    <include file="db/changelog/registration/registration-002-capacity-buckets.xml"/>
 </databaseChangeLog>

@@ -135,7 +135,7 @@ The backend is intentionally architected as a **Modular Monolith** rather than f
 - Public event discovery, search, and featured event curation.
 
 #### 4.3.3 Registration Module (`in.rvce.events.registration`)
-- Capacity enforcement and atomic registration creation.
+- PostgreSQL allocates confirmed registrations across 16 independently locked capacity buckets per event. Edits and cancellations keep an exclusive event lock. Database constraints cap each bucket, and its occupancy changes in the same transaction as the registration, payment decision, and notification outbox write.
 - Duplicate registration prevention and deadline validation.
 - Waitlist ordering and automatic waitlist promotion.
 

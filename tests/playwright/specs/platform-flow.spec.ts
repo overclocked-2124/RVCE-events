@@ -297,7 +297,7 @@ test("club publish → dynamic registration → manual check-in, camera QR, poin
   }
 });
 
-test("concurrent retries share one ticket and cancellation promotes one waitlisted student", async ({
+test("concurrent retries, waitlist promotion and capacity edits preserve seats", async ({
   browser,
 }) => {
   const profiles = (
@@ -320,6 +320,7 @@ test("concurrent retries share one ticket and cancellation promotes one waitlist
     profiles.map(() => roleSession(browser, baseURL)),
   );
   const club = await roleSession(browser, baseURL);
+  const newcomer = await roleSession(browser, baseURL);
   let eventId: string | undefined;
   try {
     const loggedIn = await club.api.post(`${baseURL}/api/platform/club-login`, {
@@ -328,7 +329,7 @@ test("concurrent retries share one ticket and cancellation promotes one waitlist
     });
     expect(loggedIn.ok()).toBeTruthy();
     const at = futureIso();
-    let event = await action<Event>(club.api, baseURL, "club-save", {
+    const editor = {
       title: `Capacity race ${Date.now()}`,
       description:
         "A local concurrency regression fixture with a single available seat.",
@@ -346,7 +347,8 @@ test("concurrent retries share one ticket and cancellation promotes one waitlist
       aictePoints: 0,
       attendanceRequired: false,
       formSchema: [],
-    });
+    };
+    let event = await action<Event>(club.api, baseURL, "club-save", editor);
     eventId = event.id;
     event = await action<Event>(club.api, baseURL, "club-publish", {
       id: event.id,
@@ -427,6 +429,36 @@ test("concurrent retries share one ticket and cancellation promotes one waitlist
       id: event.id,
     });
     expect(after.registeredCount).toBe(1);
+
+    await action(club.api, baseURL, "club-save", {
+      ...editor,
+      id: event.id,
+      capacity: 2,
+    });
+    await signInMockStudent(newcomer, baseURL, "load-92");
+    await action(newcomer.api, baseURL, "profile-save", {
+      usn: "1RV23CS392",
+      department: "CSE",
+      graduationYear: 2027,
+    });
+    const filled = await action<Ticket>(
+      newcomer.api,
+      baseURL,
+      "ticket-register",
+      {
+        eventId: event.id,
+        answers: {},
+      },
+    );
+    expect(filled.status).toBe("CONFIRMED");
+    const shrink = await club.api.post(`${baseURL}/api/platform/club-save`, {
+      data: { ...editor, id: event.id, capacity: 1 },
+    });
+    expect(shrink.status()).toBe(409);
+    const expanded = await action<Event>(club.api, baseURL, "club-event", {
+      id: event.id,
+    });
+    expect(expanded).toMatchObject({ capacity: 2, registeredCount: 2 });
   } finally {
     if (eventId && clubUsername && clubPassword) {
       await action(club.api, baseURL, "club-cancel", {
@@ -435,6 +467,7 @@ test("concurrent retries share one ticket and cancellation promotes one waitlist
       }).catch(() => undefined);
     }
     await Promise.all(sessions.map((session) => session.context.close()));
+    await newcomer.context.close();
     await club.context.close();
   }
 });
