@@ -79,10 +79,16 @@ The `all` option starts the full stack only after every declared image exists.
 
 ## Future CI/CD stages
 
-1. Keep CI on every pull request: frontend lint/build and, once service modules exist, Kotlin tests and Liquibase validation.
+1. Keep CI on every pull request: frontend lint/build and, Kotlin checks and Liquibase validation.
 2. Add a per-service Dockerfile with its corresponding service implementation.
 3. Add a build-and-publish job that tags images with the immutable commit SHA.
 4. Deploy the chosen immutable image tag through the protected `production` environment.
 5. Add service health checks and a rollback command after services expose health endpoints.
 
 Never place production passwords, private keys, registry tokens, or SSH host trust material in this repository.
+
+## Unified platform images
+
+Build `rvce-events-frontend` and `rvce-events-backend` from the repository root using `frontend/Dockerfile` and `backend/service/Dockerfile`. Tag both with the release commit. Run `scripts/deploy/deploy-all.sh <image-tag>` on the configured host. The compatibility commands for individual legacy services now redeploy the unified backend.
+
+The backend accepts gRPC only on the Compose network. The console uses `PLATFORM_RPC_TOKEN` to authenticate that connection. Preserve both the PostgreSQL and asset volumes when updating containers. Set `APP_TRUST_PROXY=true` only when the site is reachable exclusively through a reverse proxy that sets the client address forwarding header. Keep `APP_LEDGER_SECRET` stable across deploys to preserve transcript verification.

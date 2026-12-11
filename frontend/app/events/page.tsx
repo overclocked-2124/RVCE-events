@@ -32,7 +32,7 @@ export default async function EventsPage({
       <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-8 sm:pt-12 lg:px-12">
         <nav
           aria-label="Breadcrumb"
-          className="mb-10 text-sm text-[var(--text-blush-muted)]"
+          className="mb-10 hidden text-sm text-[var(--text-blush-muted)] sm:block"
         >
           <Link
             href="/"

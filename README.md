@@ -14,15 +14,18 @@ frontend/                  Console (Next.js 16 App Router — Frontend for Every
   app/                     App Router pages (attendee portal & organizer console)
   src/bff/                 Embedded Backend-for-Frontend layer
 tests/
-  jvm/                     Backend tests (empty)
-  playwright/              End-to-end tests (empty)
-  smoke-python/            Python smoke tests (empty)
-docs/adr/                  Architecture decision records (empty)
+  playwright/              Role, registration, scanner, and transcript end-to-end tests
+  smoke-python/            HTTP and concurrent capacity checks
+docs/adr/                   Architecture decision records
 ```
 
 The canonical product requirements are documented in [docs/PRD.md](docs/PRD.md), high-level system architecture in [docs/SYSTEM_DESIGN.md](docs/SYSTEM_DESIGN.md), feature requirements in [docs/FEATURES.md](docs/FEATURES.md), and design specifications in [docs/DESIGN.md](docs/DESIGN.md).
 
 Deployment preparation for a self-hosted Docker server is documented in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). It contains no production credentials.
+
+## Run locally
+
+See [local development and verification](docs/LOCAL_DEVELOPMENT.md) for build commands, demo roles, and browser tests. The [platform contract](docs/IMPLEMENTATION_CONTRACT.md) documents the browser actions and their response shapes.
 
 ## Contributing
 

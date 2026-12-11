@@ -55,10 +55,10 @@ Frontend imports `platformFetch<T>(action, input?)` and `uploadAsset(file, purpo
 | admin-category-save | {id?,name} | {id,name} |
 | catalog-options | {} | {venues: array of {id,name}, categories: array of {id,name}} |
 | admin-audit | {} | Audit entry[] most recent first |
-| admin-assign | {studentEmail,facultyEmail} | {ok:true}; counselor assignment by institutional email |
+| admin-assign | {studentEmail,facultyEmail,targetPoints?:75 or 100} | {ok:true}; provision or assign an institutional counselor and optionally set the verified student requirement |
 | asset-access | {assetUrl} | {allowed:boolean}; public when published as an event poster/UPI QR, or owning club/member can read its own supporting registration attachments |
 
-Backend derives actors solely from the trusted BFF, never from input JSON. Anonymous is `PlatformActor("", "", "", "anonymous", ipAddress)`; attributes are `id,email,name,role,ipAddress` plus optional `picture`. Kotlin dispatcher is `in.rvce.events.event.PlatformOperations.execute(action, actor, input)`. Parent provides `in.rvce.events.service.PlatformFailure(status, message)`. Auth endpoints need password brute-force controls and must not return credential material.
+Backend derives actors solely from the trusted BFF, never from input JSON. Anonymous is `PlatformActor("", "", "", "anonymous", ipAddress)`; attributes are `id,email,name,role,ipAddress` plus optional `picture`. The Kotlin dispatcher is `in.rvce.events.service.PlatformOperations.execute(action, actor, input)`. Domain handlers declare an action set and report client errors with `PlatformFailure(status, message)`. Auth endpoints need password brute-force controls and must not return credential material.
 
 Notification API inside the backend is `in.rvce.events.notification.NotificationOutbox.enqueue(recipient: String, subject: String, message: String, ticket: TicketEmail? = null)`. `TicketEmail` has named properties `eventTitle, eventSlug, startTime, endTime, venueName, ticketCode` (strings). Recovery link path is `/club/reset?token=...` and `APP_PUBLIC_URL` resolves the absolute URL. Use this outbox within the transaction for tickets, updates, cancellations, and points. Use development-only seed/demo credentials; Production starts with env-supplied admin bootstrap if configured.
 

@@ -126,25 +126,27 @@ export function EventCard({
           )}
         </h3>
 
-        <dl className="mt-5 grid gap-2 border-t border-[var(--border-blush)] pt-4 text-sm">
-          <div className="flex min-w-0 items-center gap-2">
-            <CalendarDays
-              aria-hidden="true"
-              className="size-4 shrink-0 text-[var(--text-blush-muted)]"
-            />
-            <dd className="min-w-0 break-words">
-              {date}{" "}
-              <span className="text-[var(--text-blush-muted)]">· {time}</span>
-            </dd>
-          </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <MapPin
-              aria-hidden="true"
-              className="size-4 shrink-0 text-[var(--text-blush-muted)]"
-            />
-            <dd className="min-w-0 break-words">{venue}</dd>
-          </div>
-        </dl>
+        {imageUrl && (
+          <dl className="mt-5 grid gap-2 border-t border-[var(--border-blush)] pt-4 text-sm">
+            <div className="flex min-w-0 items-center gap-2">
+              <CalendarDays
+                aria-hidden="true"
+                className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+              />
+              <dd className="min-w-0 break-words">
+                {date}{" "}
+                <span className="text-[var(--text-blush-muted)]">· {time}</span>
+              </dd>
+            </div>
+            <div className="flex min-w-0 items-center gap-2">
+              <MapPin
+                aria-hidden="true"
+                className="size-4 shrink-0 text-[var(--text-blush-muted)]"
+              />
+              <dd className="min-w-0 break-words">{venue}</dd>
+            </div>
+          </dl>
+        )}
 
         <div className="relative mt-auto flex items-end justify-between gap-3 pt-5">
           <div>

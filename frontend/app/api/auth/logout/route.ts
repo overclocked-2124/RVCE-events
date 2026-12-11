@@ -11,12 +11,18 @@ export async function POST(request: NextRequest) {
   const isJson = request.headers.get("accept")?.includes("application/json");
 
   if (isJson) {
-    const response = NextResponse.json({ success: true, message: "Logged out successfully" });
+    const response = NextResponse.json({
+      success: true,
+      message: "Logged out successfully",
+    });
     response.cookies.delete(SESSION_COOKIE_NAME);
     return response;
   }
 
-  const response = NextResponse.redirect(new URL("/", request.url), 303);
+  const response = new NextResponse(null, {
+    status: 303,
+    headers: { Location: "/" },
+  });
   response.cookies.delete(SESSION_COOKIE_NAME);
   return response;
 }

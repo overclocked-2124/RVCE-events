@@ -151,8 +151,8 @@ export function EventsDirectory({
   const hasFilters = Boolean(params.size);
   return (
     <div>
-      <div className="grid items-end gap-4 border-y border-[var(--border-blush)] py-4 lg:grid-cols-[minmax(16rem,1.3fr)_repeat(4,minmax(9rem,1fr))]">
-        <label className="flex min-h-11 items-center gap-3 border border-[var(--border-blush)] px-3 focus-within:border-[var(--border-blush-strong)]">
+      <div className="grid grid-cols-2 items-end gap-x-3 gap-y-4 border-y border-[var(--border-blush)] py-4 lg:grid-cols-[minmax(16rem,1.3fr)_repeat(4,minmax(9rem,1fr))]">
+        <label className="col-span-2 flex min-h-11 items-center gap-3 border border-[var(--border-blush)] px-3 lg:col-span-1 focus-within:border-[var(--border-blush-strong)]">
           <Search
             aria-hidden="true"
             className="size-4 shrink-0 text-[var(--text-blush-muted)]"

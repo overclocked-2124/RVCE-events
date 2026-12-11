@@ -7,8 +7,6 @@ spring:
     password: ${SPRING_DATASOURCE_PASSWORD:rvce_events_local}
   liquibase:
     change-log: classpath:db/changelog/master.xml
-server:
-  address: ${SERVER_ADDRESS:127.0.0.1}
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORT:1025}
@@ -17,6 +15,9 @@ server:
     properties:
       mail.smtp.auth: ${SMTP_AUTH:false}
       mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
 
 platform:
   grpc:
@@ -27,6 +28,9 @@ app:
   public-url: ${APP_PUBLIC_URL:http://localhost:3000}
 
 management:
+  health:
+    mail:
+      enabled: false
   endpoints:
     web:
       exposure:
