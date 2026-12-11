@@ -2,14 +2,14 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Globe2 } from "lucide-react";
 import { EventGrid } from "@/src/components/events/event-grid";
 import type { EventCardProps } from "@/src/components/events/event-card";
-import { eventDateLabel, eventTimeLabel } from "@/src/components/events/platform-event";
+import { eventDateRangeLabel, eventTimeLabel } from "@/src/components/events/platform-event";
 import type { PublicClub, PublicClubDetail, PublicClubEvent } from "./club-public-types";
 
 function toEventCard(event: PublicClubEvent, clubName: string): EventCardProps {
   return {
     title: event.title,
     club: clubName,
-    date: eventDateLabel(event.startTime),
+    date: eventDateRangeLabel(event.startTime, event.endTime),
     time: eventTimeLabel(event.startTime),
     venue: event.venueName,
     category: event.category,

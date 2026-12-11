@@ -15,6 +15,7 @@ import { EventShareButton } from "@/src/components/events/event-share-button";
 import { EventAgenda } from "@/src/components/events/event-agenda";
 import {
   eventDateLabel,
+  eventDateRangeLabel,
   eventIsRegistrationOpen,
   eventTimeLabel,
   type PlatformEvent,
@@ -87,6 +88,7 @@ export default async function EventPage({ params }: Props) {
   const seatsLeft = Math.max(0, event.capacity - event.registeredCount);
   const open = eventIsRegistrationOpen(event);
   const isCancelled = event.status === "CANCELLED";
+  const eventDates = eventDateRangeLabel(event.startTime, event.endTime);
   const openText = isCancelled
     ? "Event cancelled"
     : open
@@ -117,7 +119,7 @@ export default async function EventPage({ params }: Props) {
               ) : (
                 <div className="grid h-full content-center gap-3 bg-[var(--surface-dark-raised)] p-5 pb-14 sm:p-8 sm:pb-14">
                   <p className="font-aalto text-4xl leading-none sm:text-6xl">
-                    {eventDateLabel(event.startTime)}
+                    {eventDates}
                   </p>
                   <p className="max-w-xl text-sm text-[var(--text-blush-muted)]">
                     {eventTimeLabel(event.startTime)} · {event.venueName}
@@ -207,7 +209,7 @@ export default async function EventPage({ params }: Props) {
                   <dt className="text-xs text-[var(--text-blush-muted)]">
                     Date
                   </dt>
-                  <dd className="mt-1">{eventDateLabel(event.startTime)}</dd>
+                  <dd className="mt-1">{eventDates}</dd>
                 </div>
               </div>
               <div className="flex gap-3">

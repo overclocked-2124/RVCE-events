@@ -88,3 +88,10 @@ export function eventTimeLabel(value: string): string {
     minute: "2-digit",
   }).format(new Date(value));
 }
+
+/** Formats the campus calendar dates covered by an event. */
+export function eventDateRangeLabel(startTime: string, endTime: string): string {
+  const first = eventDateLabel(startTime);
+  const last = eventDateLabel(endTime);
+  return first === last ? first : `${first} – ${last}`;
+}
