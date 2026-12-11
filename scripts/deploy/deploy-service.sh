@@ -62,7 +62,8 @@ fi
 export IMAGE_TAG="$image_tag"
 
 if [[ "$service" == "all" ]]; then
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull frontend backend
+  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" build postgres
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" up --detach
 else
   docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" pull "$service"
