@@ -160,7 +160,7 @@ test("club publish → dynamic registration → manual check-in, camera QR, poin
       { registrationId: ticket.id },
     );
     expect(duplicate.status).toBe("ALREADY_CHECKED_IN");
-    expect(duplicate.checkedInBy).toBeTruthy();
+    expect(duplicate.checkedInBy).toBe(scannerUsername);
     await expect(attendee.getByText("Present", { exact: true })).toBeVisible();
     const cameraQr = await QRCode.toDataURL(ticket.ticketCode!, {
       width: 300,
@@ -265,7 +265,7 @@ test("club publish → dynamic registration → manual check-in, camera QR, poin
   }
 });
 
-test("capacity never exceeds the limit for concurrent independent students", async ({
+test("concurrent retries share one ticket and cancellation promotes one waitlisted student", async ({
   browser,
 }) => {
   const profiles = (
@@ -350,23 +350,51 @@ test("capacity never exceeds the limit for concurrent independent students", asy
       ),
     );
     const registrations = await Promise.all(
-      sessions.map((session) =>
-        action<Ticket>(session.api, baseURL, "ticket-register", {
-          eventId: event.id,
-          answers: {},
-        }),
-      ),
+      sessions.map(async (session) => {
+        const register = () =>
+          action<Ticket>(session.api, baseURL, "ticket-register", {
+            eventId: event.id,
+            answers: {},
+          });
+        const [ticket, duplicate] = await Promise.all([register(), register()]);
+        expect(duplicate).toEqual(ticket);
+        return ticket;
+      }),
     );
     expect(
-      registrations.filter((ticket) => ticket.status === "CONFIRMED"),
+      registrations.filter(({ status }) => status === "CONFIRMED"),
     ).toHaveLength(1);
     expect(
-      registrations.filter((ticket) => ticket.status === "WAITLISTED"),
+      registrations.filter(({ status }) => status === "WAITLISTED"),
     ).toHaveLength(profiles.length - 1);
-    const after = (
-      await action<Event[]>(club.api, baseURL, "club-events")
-    ).find((item) => item.id === event.id);
-    expect(after?.registeredCount).toBeLessThanOrEqual(after?.capacity ?? 0);
+
+    const winner = registrations.findIndex(
+      ({ status }) => status === "CONFIRMED",
+    );
+    const original = registrations[winner];
+    const winnerSession = sessions[winner];
+    await action(winnerSession.api, baseURL, "ticket-cancel", {
+      id: original.id,
+    });
+    const rebooked = await action<Ticket>(
+      winnerSession.api,
+      baseURL,
+      "ticket-register",
+      {
+        eventId: event.id,
+        answers: {},
+      },
+    );
+    expect(rebooked).toMatchObject({
+      id: original.id,
+      status: "WAITLISTED",
+      ticketCode: null,
+    });
+
+    const after = await action<Event>(club.api, baseURL, "club-event", {
+      id: event.id,
+    });
+    expect(after.registeredCount).toBe(1);
   } finally {
     if (eventId && clubUsername && clubPassword) {
       await action(club.api, baseURL, "club-cancel", {

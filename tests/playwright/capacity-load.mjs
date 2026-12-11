@@ -10,13 +10,15 @@ for (const origin of [base, fixtureBase]) {
   );
 }
 
-
 const username = process.env.RVCE_TEST_CLUB_USERNAME;
 const password = process.env.RVCE_TEST_CLUB_PASSWORD;
 assert.ok(username && password, "Set both local club credential variables.");
 const requests = Number(process.env.RVCE_LOAD_REQUESTS ?? "500");
 assert.ok(Number.isInteger(requests) && requests >= 2 && requests <= 500);
-const capacity = Math.min(20, Math.floor(requests / 2));
+const capacity = Number(
+  process.env.RVCE_LOAD_CAPACITY ?? Math.min(20, Math.floor(requests / 2)),
+);
+assert.ok(Number.isInteger(capacity) && capacity >= 1 && capacity <= requests);
 
 function cookieFrom(response) {
   const header = response.headers
@@ -117,6 +119,7 @@ try {
     }),
   );
 
+  const totalMs = Math.round(performance.now() - started);
   const confirmed = registrations.filter(
     (value) => value === "CONFIRMED",
   ).length;
@@ -138,7 +141,7 @@ try {
         capacity,
         confirmed,
         waitlisted,
-        totalMs: Math.round(performance.now() - started),
+        totalMs,
         p99Ms: Math.round(timing[Math.ceil(requests * 0.99) - 1]),
       },
       null,

@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.OffsetDateTime
@@ -117,10 +118,15 @@ class PlatformEventOperations(
         val user =
             jdbc
                 .query(
-                    "SELECT id,full_name,usn,email,department,graduation_year FROM users WHERE lower(email)=lower(:email) AND usn IS NOT NULL",
-                    mapOf(
-                        "email" to actor.email,
-                    ),
+                    """
+                    SELECT id, full_name, usn, email, department, graduation_year, EXISTS(
+                        SELECT 1 FROM events e
+                        WHERE e.id=:event AND e.status='PUBLISHED' AND e.registration_open AND e.waitlist_enabled
+                            AND (SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') >= e.capacity
+                    ) AS prefer_waitlist
+                    FROM users WHERE email=:email AND usn IS NOT NULL
+                    """.trimIndent(),
+                    mapOf("event" to eventId, "email" to actor.email.lowercase()),
                 ) { rs, _ ->
                     mapOf(
                         "id" to rs.getObject("id"),
@@ -129,33 +135,17 @@ class PlatformEventOperations(
                         "email" to rs.getString("email"),
                         "department" to rs.getString("department"),
                         "graduationYear" to rs.getObject("graduation_year"),
+                        "preferWaitlist" to rs.getBoolean("prefer_waitlist"),
                     )
                 }.firstOrNull()
                 ?: throw PlatformFailure("INVALID_ARGUMENT", "Complete your student profile before registering")
-        val event =
-            jdbc
-                .query(
-                    SELECT_EVENT + " WHERE e.id=:id FOR UPDATE OF e",
-                    mapOf("id" to eventId),
-                ) { rs, _ -> eventRow(rs, true) }
-                .firstOrNull()
-                ?: throw PlatformFailure("NOT_FOUND", "Event not found")
+        val (event, prior) = lockRegistration(eventId, user["id"] as UUID, user["preferWaitlist"] == true)
         if (event["status"] != "PUBLISHED" ||
             event["registrationClosed"] == true ||
             (event["registrationDeadline"] as? String)?.let { OffsetDateTime.parse(it).isBefore(OffsetDateTime.now()) } == true
         ) {
             throw PlatformFailure("FAILED_PRECONDITION", "Registration is closed")
         }
-        val prior =
-            jdbc
-                .query(
-                    "SELECT id,status FROM registrations WHERE event_id=:event AND user_id=:user",
-                    mapOf(
-                        "event" to eventId,
-                        "user" to user["id"],
-                    ),
-                ) { rs, _ -> rs.getObject("id") to rs.getString("status") }
-                .firstOrNull()
         if (prior != null && prior.second != "CANCELLED") return ticketById(prior.first.toString(), user["id"], null)
         validateAnswers(event["formSchema"], input.path("answers"), user)
         val proof = input.path("paymentScreenshotUrl").textOrNull()
@@ -176,50 +166,48 @@ class PlatformEventOperations(
         ) {
             throw PlatformFailure("INVALID_ARGUMENT", "Payment details are not accepted for free events")
         }
-        val count =
-            jdbc.queryForObject(
-                "SELECT count(*) FROM registrations WHERE event_id=:event AND status='CONFIRMED'",
-                mapOf("event" to eventId),
-                Long::class.java,
-            )
-                ?: 0L
-        val waitlist = count >= (event["capacity"] as Number).toLong()
+        val waitlist = (event["registeredCount"] as Int) >= (event["capacity"] as Int)
         if (waitlist && event["waitlistEnabled"] != true) throw PlatformFailure("FAILED_PRECONDITION", "Event is full")
         val code = randomCode()
-        val status = if (waitlist) "WAITLISTED" else "CONFIRMED"
+        val registrationStatus = if (waitlist) "WAITLISTED" else "CONFIRMED"
         val payment = if (paid) "PENDING_VERIFICATION" else "FREE"
-        val registrationId =
-            if (prior != null) {
-                jdbc.update(
-                    "UPDATE registrations SET ticket_code=:code,status=:status,form_responses=CAST(:answers AS jsonb),payment_screenshot_url=:proof,payment_utr=:utr,payment_status=:pay,registered_at=now(),updated_at=now() WHERE id=:id",
-                    mapOf(
-                        "code" to code,
-                        "status" to status,
-                        "answers" to mapper.writeValueAsString(input.path("answers")),
-                        "proof" to proof,
-                        "utr" to utr,
-                        "pay" to payment,
-                        "id" to prior.first,
-                    ),
+        val answer = jdbc.query(
+            """
+            WITH saved AS (
+                INSERT INTO registrations (
+                    event_id, user_id, ticket_code, status, form_responses,
+                    payment_screenshot_url, payment_utr, payment_status
                 )
-                prior.first as UUID
-            } else {
-                jdbc.queryForObject(
-                    "INSERT INTO registrations(event_id,user_id,ticket_code,status,form_responses,payment_screenshot_url,payment_utr,payment_status) VALUES(:event,:user,:code,:status,CAST(:answers AS jsonb),:proof,:utr,:pay) RETURNING id",
-                    mapOf(
-                        "event" to eventId,
-                        "user" to user["id"],
-                        "code" to code,
-                        "status" to status,
-                        "answers" to mapper.writeValueAsString(input.path("answers")),
-                        "proof" to proof,
-                        "utr" to utr,
-                        "pay" to payment,
-                    ),
-                    UUID::class.java,
-                )!!
-            }
-        val answer = ticketById(registrationId.toString(), user["id"], null)
+                VALUES (:event, :user, :code, :status, CAST(:answers AS jsonb), :proof, :utr, :payment)
+                ON CONFLICT (event_id, user_id) DO UPDATE SET
+                    ticket_code=EXCLUDED.ticket_code, status=EXCLUDED.status,
+                    form_responses=EXCLUDED.form_responses, payment_screenshot_url=EXCLUDED.payment_screenshot_url,
+                    payment_utr=EXCLUDED.payment_utr, payment_status=EXCLUDED.payment_status,
+                    registered_at=now(), updated_at=now()
+                WHERE registrations.status='CANCELLED'
+                RETURNING *
+            )
+            SELECT $TICKET_COLUMNS FROM saved r $TICKET_JOINS
+            """.trimIndent(),
+            mapOf(
+                "event" to eventId,
+                "user" to user["id"],
+                "code" to code,
+                "status" to registrationStatus,
+                "answers" to mapper.writeValueAsString(input.path("answers")),
+                "proof" to proof,
+                "utr" to utr,
+                "payment" to payment,
+            ),
+        ) { rs, _ -> ticketRow(rs, false) }.firstOrNull()
+        if (answer == null) {
+            // Two compatible waitlist transactions can submit for the same student at once.
+            // The unique key picks the winner; only that transaction may send a notification.
+            return jdbc.query(
+                TICKET_SELECT + " WHERE r.event_id=:event AND r.user_id=:user",
+                mapOf("event" to eventId, "user" to user["id"]),
+            ) { rs, _ -> ticketRow(rs, false) }.single()
+        }
         val eventTitle = event["title"].toString()
         if (!waitlist && !paid) {
             enqueueTicket(user["email"].toString(), event, code, "Registration confirmed: $eventTitle")
@@ -232,6 +220,57 @@ class PlatformEventOperations(
         }
         return answer
     }
+
+    private fun lockRegistration(
+        eventId: UUID,
+        studentId: UUID,
+        preferWaitlist: Boolean,
+    ): Pair<Map<String, Any?>, Pair<UUID, String>?> {
+        val parameters = mapOf("id" to eventId, "user" to studentId)
+        if (preferWaitlist) {
+            val transaction = TransactionAspectSupport.currentTransactionStatus()
+            val savepoint = transaction.createSavepoint()
+            val locked = jdbc.query(
+                "SELECT id FROM events WHERE id=:id FOR KEY SHARE",
+                parameters,
+            ) { rs, _ -> rs.getObject(1) }.isNotEmpty()
+            if (locked) {
+                // A fresh statement sees seat releases committed while awaiting the shared lock.
+                val snapshot = registrationSnapshot(parameters)
+                val event = snapshot.first
+                if ((event["registeredCount"] as Int) >= (event["capacity"] as Int)) {
+                    transaction.releaseSavepoint(savepoint)
+                    return snapshot
+                }
+                // Release the shared lock before requesting an exclusive lock to avoid lock upgrades.
+                transaction.rollbackToSavepoint(savepoint)
+            }
+            transaction.releaseSavepoint(savepoint)
+        }
+
+        jdbc.query("SELECT id FROM events WHERE id=:id FOR UPDATE", parameters) { rs, _ -> rs.getObject(1) }
+            .firstOrNull()
+            ?: throw PlatformFailure("NOT_FOUND", "Event not found")
+        return registrationSnapshot(parameters)
+    }
+
+    private fun registrationSnapshot(
+        parameters: Map<String, UUID>,
+    ): Pair<Map<String, Any?>, Pair<UUID, String>?> =
+        jdbc.query(
+            """
+            SELECT e.*, c.name AS club_name,
+                (SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count,
+                prior.id AS prior_id, prior.status AS prior_status
+            FROM events e
+            JOIN clubs c ON c.id=e.club_id
+            LEFT JOIN registrations prior ON prior.event_id=e.id AND prior.user_id=:user
+            WHERE e.id=:id
+            """.trimIndent(),
+            parameters,
+        ) { rs, _ ->
+            eventRow(rs) to rs.getObject("prior_id", UUID::class.java)?.let { it to rs.getString("prior_status") }
+        }.single()
 
     private fun tickets(actor: PlatformActor): List<Map<String, Any?>> {
         requireRole(actor, "student")
@@ -666,7 +705,7 @@ class PlatformEventOperations(
         actor: PlatformActor,
         input: JsonNode,
     ): Map<String, Any?> {
-        val eid = scannerEventId(actor)
+        val eid = scannerSession(actor).first
         val query =
             input
                 .path("query")
@@ -725,7 +764,7 @@ class PlatformEventOperations(
         actor: PlatformActor,
         input: JsonNode,
     ): Map<String, Any?> {
-        val eid = scannerEventId(actor)
+        val (eid, username) = scannerSession(actor, lockEvent = true)
         val code = input.path("ticketCode").textOrNull()
         val regId = input.path("registrationId").textOrNull()?.let(::uuid)
         if (code ==
@@ -734,17 +773,10 @@ class PlatformEventOperations(
         ) {
             throw PlatformFailure("INVALID_ARGUMENT", "Provide a ticket code or registration ID")
         }
-        jdbc
-            .query(
-                "SELECT id FROM events WHERE id=:id AND status='PUBLISHED' FOR UPDATE",
-                mapOf("id" to eid),
-            ) { rs, _ -> rs.getObject(1) }
-            .firstOrNull()
-            ?: throw PlatformFailure("NOT_FOUND", "Published event not found")
         val row =
             jdbc
                 .query(
-                    "SELECT r.id,r.status,r.payment_status,r.user_id,u.full_name,u.usn,e.aicte_eligible,e.aicte_points,e.aicte_category FROM registrations r JOIN users u ON u.id=r.user_id JOIN events e ON e.id=r.event_id WHERE r.event_id=:event AND ((CAST(:code AS VARCHAR) IS NOT NULL AND r.ticket_code=CAST(:code AS VARCHAR)) OR (CAST(:id AS UUID) IS NOT NULL AND r.id=CAST(:id AS UUID))) FOR UPDATE OF r",
+                    "SELECT r.id,r.status,r.payment_status,r.user_id,u.full_name,u.usn,u.email,e.aicte_eligible,e.aicte_points,e.aicte_category FROM registrations r JOIN users u ON u.id=r.user_id JOIN events e ON e.id=r.event_id WHERE r.event_id=:event AND ((CAST(:code AS VARCHAR) IS NOT NULL AND r.ticket_code=CAST(:code AS VARCHAR)) OR (CAST(:id AS UUID) IS NOT NULL AND r.id=CAST(:id AS UUID))) FOR UPDATE OF r",
                     mapOf(
                         "event" to eid,
                         "code" to code,
@@ -758,6 +790,7 @@ class PlatformEventOperations(
                         "user" to rs.getObject("user_id"),
                         "name" to rs.getString("full_name"),
                         "usn" to rs.getString("usn"),
+                        "email" to rs.getString("email"),
                         "eligible" to rs.getBoolean("aicte_eligible"),
                         "points" to rs.getInt("aicte_points"),
                         "category" to rs.getString("aicte_category"),
@@ -790,16 +823,17 @@ class PlatformEventOperations(
                 "points" to 0,
             )
         }
-        val aid =
-            jdbc.queryForObject(
-                "INSERT INTO attendance_records(registration_id,checked_in_by,check_in_method) VALUES(:id,:by,:method) RETURNING id",
-                mapOf(
-                    "id" to row["id"],
-                    "by" to actor.id,
-                    "method" to if (code != null) "CAMERA_QR_SCAN" else "MANUAL_FALLBACK",
-                ),
-                UUID::class.java,
-            )!!
+        val (aid, checkedInAt) = jdbc.query(
+            """
+            INSERT INTO attendance_records(registration_id,checked_in_by,check_in_method)
+            VALUES(:id,:by,:method) RETURNING id,checked_in_at
+            """.trimIndent(),
+            mapOf(
+                "id" to row["id"],
+                "by" to username,
+                "method" to if (code != null) "CAMERA_QR_SCAN" else "MANUAL_FALLBACK",
+            ),
+        ) { rs, _ -> rs.getObject("id", UUID::class.java) to checkNotNull(rs.isoTime("checked_in_at")) }.single()
         var points = 0
         if (row["eligible"] ==
             true
@@ -814,7 +848,7 @@ class PlatformEventOperations(
                     throw PlatformFailure("INTERNAL", "Ledger signing is not configured")
                 }
             val userId = row["user"].toString()
-            val hash = sha256("$userId|$eid|$aid|$points|$secret")
+            val hash = sha256("$userId|$eid|$aid|$points|$checkedInAt|$secret")
             jdbc.update(
                 "INSERT INTO aicte_point_ledger(user_id,event_id,attendance_record_id,points_awarded,aicte_category,verification_hash) VALUES(:user,:event,:attendance,:points,:category,:hash) ON CONFLICT (attendance_record_id) DO NOTHING",
                 mapOf(
@@ -826,15 +860,14 @@ class PlatformEventOperations(
                     "hash" to hash,
                 ),
             )
-            val email = jdbc.queryForObject("SELECT email FROM users WHERE id=:id", mapOf("id" to row["user"]), String::class.java)
-            email?.let { notifications.enqueue(it, "AICTE points awarded", "$points AICTE points were awarded for this event.") }
+            notifications.enqueue(row["email"] as String, "AICTE points awarded", "$points AICTE points were awarded for this event.")
         }
         return mapOf(
             "status" to "CHECKED_IN",
             "studentName" to row["name"],
             "usn" to row["usn"],
-            "checkedInAt" to OffsetDateTime.now().toString(),
-            "checkedInBy" to actor.id,
+            "checkedInAt" to checkedInAt,
+            "checkedInBy" to username,
             "points" to points,
         )
     }
@@ -1258,23 +1291,26 @@ class PlatformEventOperations(
         return id
     }
 
-    private fun scannerEventId(actor: PlatformActor): UUID {
+    private fun scannerSession(
+        actor: PlatformActor,
+        lockEvent: Boolean = false,
+    ): Pair<UUID, String> {
         requireRole(actor, "scanner")
         val id = uuid(actor.id)
-        val hash =
-            jdbc
-                .query(
-                    """
-                    SELECT e.scanner_password_hash FROM events e JOIN clubs c ON c.id=e.club_id
-                    WHERE e.id=:id AND e.status='PUBLISHED' AND c.is_active
-                    """.trimIndent(),
-                    mapOf("id" to id),
-                ) { row, _ -> row.getString(1) }
-                .firstOrNull()
+        val query = """
+            SELECT e.scanner_username, e.scanner_password_hash FROM events e JOIN clubs c ON c.id=e.club_id
+            WHERE e.id=:id AND e.status='PUBLISHED' AND c.is_active
+        """.trimIndent()
+        // Scans for different tickets can run together. Event changes still take an exclusive lock.
+        val lock = if (lockEvent) " FOR KEY SHARE OF e" else ""
+        val credentials = jdbc.query(query + lock, mapOf("id" to id)) { row, _ ->
+            row.getString("scanner_username") to row.getString("scanner_password_hash")
+        }.firstOrNull()
+        val hash = credentials?.second
         if (hash == null || !MessageDigest.isEqual(sha256(hash).toByteArray(), actor.sessionVersion.toByteArray())) {
             throw PlatformFailure("UNAUTHENTICATED", "Scanner access changed. Sign in with the current credentials.")
         }
-        return id
+        return id to credentials.first
     }
 
     private fun ensureOwned(
@@ -1322,7 +1358,7 @@ class PlatformEventOperations(
 
     private fun randomCode(): String {
         val b = ByteArray(18)
-        SecureRandom().nextBytes(b)
+        ticketRandom.nextBytes(b)
         return Base64.getUrlEncoder().withoutPadding().encodeToString(b)
     }
 
@@ -1338,6 +1374,14 @@ class PlatformEventOperations(
 
     companion object {
         private const val SELECT_EVENT = "SELECT e.*,c.name AS club_name,(SELECT count(*) FROM registrations r WHERE r.event_id=e.id AND r.status='CONFIRMED') AS registered_count FROM events e JOIN clubs c ON c.id=e.club_id"
-        private const val TICKET_SELECT = "SELECT r.id,r.event_id,r.ticket_code,r.status,r.form_responses,r.payment_screenshot_url,r.payment_utr,r.payment_status,r.registered_at,e.title AS event_title,e.slug,e.starts_at,e.ends_at,e.venue_name,u.full_name,u.usn,u.email,a.checked_in_at FROM registrations r JOIN events e ON e.id=r.event_id JOIN users u ON u.id=r.user_id LEFT JOIN attendance_records a ON a.registration_id=r.id"
+        private val ticketRandom = SecureRandom()
+        private const val TICKET_COLUMNS =
+            "r.id,r.event_id,r.ticket_code,r.status,r.form_responses,r.payment_screenshot_url,r.payment_utr," +
+                "r.payment_status,r.registered_at,e.title AS event_title,e.slug,e.starts_at,e.ends_at," +
+                "e.venue_name,u.full_name,u.usn,u.email,a.checked_in_at"
+        private const val TICKET_JOINS =
+            "JOIN events e ON e.id=r.event_id JOIN users u ON u.id=r.user_id " +
+                "LEFT JOIN attendance_records a ON a.registration_id=r.id"
+        private const val TICKET_SELECT = "SELECT $TICKET_COLUMNS FROM registrations r $TICKET_JOINS"
     }
 }
