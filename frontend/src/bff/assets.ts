@@ -31,7 +31,8 @@ function storePath(key: string): string {
     throw new PlatformApiError(503, "File storage is temporarily unavailable.");
   }
   return path.join(
-    process.env.APP_ASSET_DIR || path.resolve(".rvce-assets"),
+    /* turbopackIgnore: true */ process.env.APP_ASSET_DIR ||
+      path.resolve(".rvce-assets"),
     key,
   );
 }
@@ -88,14 +89,12 @@ export async function uploadFile(
       ) {
         throw new Error("Unsupported image format.");
       }
-      const output = image
-        .rotate()
-        .resize({
-          width: 1800,
-          height: 1800,
-          fit: "inside",
-          withoutEnlargement: true,
-        });
+      const output = image.rotate().resize({
+        width: 1800,
+        height: 1800,
+        fit: "inside",
+        withoutEnlargement: true,
+      });
       if (kind === "upi") {
         data = await output.png({ compressionLevel: 9 }).toBuffer();
         mime = "image/png";

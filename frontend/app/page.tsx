@@ -1,55 +1,113 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { EventGrid } from "@/src/components/events/event-grid";
+import type { EventCardProps } from "@/src/components/events/event-card";
+import type { PlatformEvent } from "@/src/components/events/platform-event";
+import { platformCall } from "@/src/bff/clients/platform";
 
-import React from "react";
-import Image from "next/image";
+export const metadata: Metadata = {
+  title: "RVCE Events — What’s on campus",
+  description: "Discover and register for events happening across RVCE.",
+};
 
-export default function HomePage() {
+function toCard(event: PlatformEvent): EventCardProps {
+  const start = new Date(event.startTime);
+  return {
+    title: event.title,
+    club: event.clubName,
+    date: new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }).format(start),
+    time: new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(start),
+    venue: event.venueName,
+    category: event.category,
+    points: event.aicteEligible ? event.aictePoints : 0,
+    price: event.isPaid ? `₹${event.feeAmount}` : "Free",
+    imageUrl: event.coverImageUrl || undefined,
+    href: `/events/${event.slug}`,
+  };
+}
+
+export default async function HomePage() {
+  let events: PlatformEvent[] = [];
+  let failed = false;
+  try {
+    events = await platformCall<PlatformEvent[]>("event-list");
+  } catch {
+    failed = true;
+  }
+
   return (
-    <main className="relative w-screen h-screen bg-[#4a32f9] text-[#fdcdd7] flex items-center justify-center select-none overflow-hidden">
-      {/* Top Header: Responsive alignment and proportional scaling */}
-      <header className="absolute top-4 left-4 right-4 sm:top-7 sm:left-7 sm:right-7 md:top-9 md:left-9 md:right-9 lg:top-11 lg:left-11 lg:right-11 z-20 flex justify-between items-start pointer-events-none">
-        {/* Top Left: RVCE Logo */}
-        <div className="pointer-events-auto flex items-start">
-          <Image
-            src="/logos/rvce_logo_blush.png"
-            alt="RVCE Logo"
-            width={2330}
-            height={1001}
-            priority
-            className="h-10 sm:h-14 md:h-18 lg:h-22 w-auto block object-contain transition-opacity duration-300 hover:opacity-90"
-          />
-        </div>
-
-        {/* Top Right: Coding Club Logo */}
-        <div className="pointer-events-auto flex items-start">
-          <Image
-            src="/logos/coding_club_logo_blush.png"
-            alt="Coding Club RVCE Logo"
-            width={1913}
-            height={1372}
-            priority
-            className="h-[55px] sm:h-[75px] md:h-[95px] lg:h-[120px] w-auto block object-contain transition-opacity duration-300 hover:opacity-90"
-          />
-        </div>
-      </header>
-
-      {/* Dead Center Display: COMING SOON */}
-      <section className="relative flex flex-col items-center justify-center text-center z-10 w-full px-2 sm:px-4">
-        <div className="flex flex-col items-center justify-center leading-none">
-          {/* Line 1: COMING */}
-          <div className="w-full flex items-center justify-center">
-            <h1 className="font-aalto text-[36vw] sm:text-[23vw] md:text-[21vw] lg:text-[19vw] font-normal leading-[0.82] tracking-normal text-[#fdcdd7] uppercase">
-              COMING
-            </h1>
+    <main className="min-h-screen bg-[var(--bg-cobalt)] text-[var(--text-blush)]">
+      <section className="mx-auto max-w-7xl px-4 pb-14 pt-12 sm:px-8 sm:pb-20 sm:pt-16 lg:px-12">
+        <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
+          A noticeboard for campus life
+        </p>
+        <div className="mt-5 grid gap-7 border-b border-[var(--border-blush)] pb-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:items-end lg:pb-14">
+          <h1 className="max-w-5xl font-aalto text-7xl leading-[0.85] sm:text-8xl lg:text-[9rem]">
+            Make room for something new.
+          </h1>
+          <div className="max-w-md lg:justify-self-end">
+            <p className="text-base leading-7 text-[var(--text-blush-muted)]">
+              Meet your people, learn something unexpected, or put an idea into
+              motion. See what students and clubs are putting on at RVCE.
+            </p>
+            <Link
+              href="/events"
+              className="mt-6 inline-flex min-h-12 items-center gap-3 bg-[var(--text-blush)] px-5 font-medium text-[var(--bg-cobalt)] hover:bg-[var(--text-blush-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--border-blush-strong)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-cobalt)]"
+            >
+              Find an event <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
           </div>
-
-          {/* Line 2: SOON */}
-          <div className="w-full flex items-center justify-center">
-            <h2 className="font-aalto text-[36vw] sm:text-[23vw] md:text-[21vw] lg:text-[19vw] font-normal leading-[0.82] tracking-normal text-[#fdcdd7] uppercase">
-              SOON
+        </div>
+        <div className="flex flex-wrap items-end justify-between gap-4 py-8">
+          <div>
+            <p className="font-[var(--font-space-grotesk)] text-sm text-[var(--text-blush-muted)]">
+              On the board
+            </p>
+            <h2 className="mt-2 font-aalto text-4xl sm:text-5xl">
+              Coming up at RVCE
             </h2>
           </div>
+          <Link
+            href="/events"
+            className="inline-flex min-h-10 items-center gap-2 text-sm underline underline-offset-4"
+          >
+            See all events <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
+        {failed ? (
+          <section
+            role="status"
+            className="border-y border-[var(--border-blush)] py-8"
+          >
+            <p className="max-w-xl text-sm leading-6 text-[var(--text-blush-muted)]">
+              The event board could not load just now. Open the full event
+              listing to try again.
+            </p>
+            <Link
+              href="/events"
+              className="mt-4 inline-flex min-h-10 items-center gap-2 underline underline-offset-4"
+            >
+              Open the event board{" "}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          </section>
+        ) : (
+          <EventGrid
+            events={events.slice(0, 3).map(toCard)}
+            emptyStateTitle="The board is ready for new events"
+            emptyStateDescription="Check back soon, or browse the full calendar to discover what’s coming up."
+          />
+        )}
       </section>
     </main>
   );

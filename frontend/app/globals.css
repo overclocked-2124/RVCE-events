@@ -2,14 +2,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../public/brand.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   /* Core brand palette */
-  --bg-cobalt: #4A32F9;
   --surface-card: #1D1568;
-  --text-blush: #FDCDD7;
   --text-blush-soft: #FFE3EA;
   --text-blush-muted: #E8C8F0;
   --text-cream: #F4F1FF;

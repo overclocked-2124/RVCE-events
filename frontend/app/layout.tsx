@@ -25,6 +25,9 @@ const aalto = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_APP_URL || "https://events.codingclubrvce.com",
+  ),
   title: { default: "RVCE Events", template: "%s | RVCE Events" },
   description:
     "Find campus events, book your spot, and keep track of your AICTE activity points at RVCE.",

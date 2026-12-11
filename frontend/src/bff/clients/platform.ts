@@ -15,6 +15,7 @@ type PlatformRequest = {
     role: string;
     ipAddress: string;
     picture: string;
+    sessionVersion: string;
   };
 };
 
@@ -46,7 +47,9 @@ function connection(): PlatformClient {
     Boolean(candidate && existsSync(candidate)),
   );
   if (!proto) throw new Error("Platform protobuf contract is unavailable.");
-  const definition = grpc.loadPackageDefinition(loadSync(proto));
+  const definition = grpc.loadPackageDefinition(
+    loadSync(/* turbopackIgnore: true */ proto),
+  );
   const root = definition.rvce as grpc.GrpcObject;
   const events = root.events as grpc.GrpcObject;
   const platform = events.platform as grpc.GrpcObject;
@@ -88,6 +91,7 @@ export async function platformCall<T>(
     role: user?.role ?? "anonymous",
     ipAddress: options.ipAddress ?? "",
     picture: user?.picture ?? "",
+    sessionVersion: user?.sessionVersion ?? "",
   };
   const token =
     process.env.PLATFORM_RPC_TOKEN ||

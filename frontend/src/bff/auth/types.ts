@@ -5,6 +5,7 @@ export interface SessionUser {
   picture?: string;
   hd: string;
   role?: string;
+  sessionVersion?: string;
 }
 
 export type AuthErrorReason =

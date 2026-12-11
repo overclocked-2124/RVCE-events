@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   devIndicators: false,
+  serverExternalPackages: ["@grpc/grpc-js", "@grpc/proto-loader", "sharp"],
+  outputFileTracingExcludes: { "/*": ["./.rvce-assets/**/*"] },
   images: {
     remotePatterns: [
       {
