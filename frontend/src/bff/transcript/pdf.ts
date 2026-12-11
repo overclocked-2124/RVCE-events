@@ -16,12 +16,14 @@ import {
   type TranscriptSnapshot,
 } from "@/src/components/aicte/aicte-types";
 
-const cobalt = rgb(74 / 255, 50 / 255, 249 / 255);
-const ink = rgb(30 / 255, 27 / 255, 75 / 255);
-const blush = rgb(253 / 255, 205 / 255, 215 / 255);
-const muted = rgb(85 / 255, 78 / 255, 125 / 255);
-const paper = rgb(1, 1, 1);
-const line = rgb(220 / 255, 216 / 255, 239 / 255);
+// Campus Field Notes tokens, mirrored from frontend/public/brand.css.
+const pine = rgb(33 / 255, 75 / 255, 59 / 255);
+const ink = rgb(28 / 255, 45 / 255, 37 / 255);
+const amber = rgb(241 / 255, 196 / 255, 126 / 255);
+const muted = rgb(72 / 255, 90 / 255, 80 / 255);
+const paper = rgb(243 / 255, 244 / 255, 235 / 255);
+const panel = rgb(252 / 255, 253 / 255, 247 / 255);
+const line = rgb(203 / 255, 213 / 255, 201 / 255);
 
 /** Built-in PDF fonts use WinAnsi. Normalize uncommon Unicode without downloading fonts. */
 function safePdfText(value: string): string {
@@ -45,6 +47,22 @@ function wrapText(
   const lines: string[] = [];
   let current = "";
   for (const word of words) {
+    if (font.widthOfTextAtSize(word, size) > maxWidth) {
+      if (current) {
+        lines.push(current);
+        current = "";
+      }
+      let fragment = "";
+      for (const character of word) {
+        const candidate = fragment + character;
+        if (fragment && font.widthOfTextAtSize(candidate, size) > maxWidth) {
+          lines.push(fragment);
+          fragment = character;
+        } else fragment = candidate;
+      }
+      current = fragment;
+      continue;
+    }
     const candidate = current ? `${current} ${word}` : word;
     if (font.widthOfTextAtSize(candidate, size) > maxWidth && current) {
       lines.push(current);
@@ -121,6 +139,10 @@ export async function createTranscriptPdf(
   const pageSize: [number, number] = [612, 792];
   const margin = 48;
   let page = pdf.addPage(pageSize);
+  const drawPageBackground = (target: PDFPage) => {
+    target.drawRectangle({ x: 0, y: 0, width: 612, height: 792, color: paper });
+  };
+  drawPageBackground(page);
 
   const fitImage = (image: PDFImage, maxWidth: number, maxHeight: number) => {
     const scale = Math.min(maxWidth / image.width, maxHeight / image.height);
@@ -133,7 +155,7 @@ export async function createTranscriptPdf(
       y: 650,
       width: 612,
       height: 142,
-      color: cobalt,
+      color: pine,
     });
     let logoX = 612 - margin;
     if (codingClubLogo) {
@@ -159,25 +181,25 @@ export async function createTranscriptPdf(
       y: 754,
       size: 9,
       font: bold,
-      color: blush,
+      color: amber,
     });
     target.drawText("AICTE ACTIVITY POINTS", {
       x: margin,
       y: 716,
       size: 9,
       font: bold,
-      color: blush,
+      color: amber,
     });
     target.drawText("Official student transcript", {
       x: margin,
       y: 681,
       size: 24,
       font: bold,
-      color: paper,
+      color: panel,
     });
     target.drawText(
       safePdfText(`Issued ${formatAwardDate(issuedAt)}  |  Page ${pageNumber}`),
-      { x: margin, y: 662, size: 8, font: regular, color: blush },
+      { x: margin, y: 662, size: 8, font: regular, color: amber },
     );
   };
 
@@ -232,7 +254,7 @@ export async function createTranscriptPdf(
     y: y + 1,
     size: 8,
     font: bold,
-    color: blush,
+    color: amber,
   });
   page.drawText(`${ledger.totalPoints}`, {
     x: margin + 16,
@@ -246,14 +268,14 @@ export async function createTranscriptPdf(
     y: y - 24,
     size: 11,
     font: regular,
-    color: blush,
+    color: amber,
   });
   page.drawText(ledger.cleared ? "COUNSELOR CLEARED" : "CLEARANCE PENDING", {
     x: 612 - margin - 150,
     y: y - 22,
     size: 8,
     font: bold,
-    color: blush,
+    color: amber,
   });
   y -= 76;
 
@@ -309,6 +331,7 @@ export async function createTranscriptPdf(
     }
     if (y - 47 - periods.size * 18 < 78) {
       page = pdf.addPage(pageSize);
+      drawPageBackground(page);
       drawHeader(page, pdf.getPageCount());
       y = 620;
     }
@@ -323,6 +346,7 @@ export async function createTranscriptPdf(
     for (const [period, points] of periods) {
       if (y < 90) {
         page = pdf.addPage(pageSize);
+        drawPageBackground(page);
         drawHeader(page, pdf.getPageCount());
         y = 620;
       }
@@ -345,6 +369,7 @@ export async function createTranscriptPdf(
   }
   if (y < 135) {
     page = pdf.addPage(pageSize);
+    drawPageBackground(page);
     drawHeader(page, pdf.getPageCount());
     y = 620;
   }
@@ -390,25 +415,32 @@ export async function createTranscriptPdf(
   drawLedgerHeading(page, y);
   y -= 29;
 
+  const startLedgerPage = () => {
+    page = pdf.addPage(pageSize);
+    drawPageBackground(page);
+    drawHeader(page, pdf.getPageCount());
+    y = 623;
+    page.drawText("VERIFIED ACTIVITY LEDGER (CONTINUED)", {
+      x: margin,
+      y,
+      size: 8,
+      font: bold,
+      color: muted,
+    });
+    y -= 17;
+    drawLedgerHeading(page, y);
+    y -= 29;
+  };
+
   const entries = [...ledger.entries].sort((a, b) =>
     a.awardedAt.localeCompare(b.awardedAt),
   );
   for (const entry of entries) {
-    if (y < 92) {
-      page = pdf.addPage(pageSize);
-      drawHeader(page, pdf.getPageCount());
-      y = 623;
-      page.drawText("VERIFIED ACTIVITY LEDGER (CONTINUED)", {
-        x: margin,
-        y,
-        size: 8,
-        font: bold,
-        color: muted,
-      });
-      y -= 17;
-      drawLedgerHeading(page, y);
-      y -= 29;
-    }
+    const titleLines = wrapText(entry.eventTitle, bold, 9, 280);
+    const organizerLines = wrapText(entry.clubName, regular, 8, 280);
+    const rowHeight = titleLines.length * 12 + organizerLines.length * 10 + 12;
+    if (y - rowHeight < 78) startLedgerPage();
+    const rowTop = y;
     y = drawWrapped(
       page,
       entry.eventTitle,
@@ -420,28 +452,32 @@ export async function createTranscriptPdf(
       ink,
       12,
     );
-    page.drawText(safePdfText(entry.clubName.slice(0, 44)), {
-      x: margin + 8,
-      y: y + 1,
-      size: 8,
-      font: regular,
-      color: muted,
-    });
+    y = drawWrapped(
+      page,
+      entry.clubName,
+      margin + 8,
+      y + 1,
+      280,
+      regular,
+      8,
+      muted,
+      10,
+    );
     page.drawText(formatAwardDate(entry.awardedAt), {
       x: 408,
-      y: y + 1,
+      y: rowTop,
       size: 8,
       font: regular,
       color: ink,
     });
     page.drawText(`+${entry.points}`, {
       x: 524,
-      y: y + 1,
+      y: rowTop,
       size: 9,
       font: bold,
       color: ink,
     });
-    y -= 12;
+    y -= 2;
     page.drawLine({
       start: { x: margin, y: y + 3 },
       end: { x: 612 - margin, y: y + 3 },
@@ -452,6 +488,7 @@ export async function createTranscriptPdf(
   }
 
   const verificationPage = pdf.addPage(pageSize);
+  drawPageBackground(verificationPage);
   drawHeader(verificationPage, pdf.getPageCount());
   verificationPage.drawText("VERIFY THIS TRANSCRIPT", {
     x: margin,
@@ -498,17 +535,16 @@ export async function createTranscriptPdf(
     ink,
     12,
   );
-  verificationPage.drawText(
+  drawWrapped(
+    verificationPage,
     "This document represents an immutable snapshot issued by RVCE Events. Public verification confirms the issue record and does not expose the student’s itemized ledger.",
-    {
-      x: margin,
-      y: 350,
-      size: 9,
-      font: regular,
-      color: muted,
-      maxWidth: 516,
-      lineHeight: 14,
-    },
+    margin,
+    350,
+    516,
+    regular,
+    9,
+    muted,
+    14,
   );
   verificationPage.drawText("RVCE Events · Official activity record", {
     x: margin,
