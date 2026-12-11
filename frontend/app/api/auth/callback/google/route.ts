@@ -19,23 +19,23 @@ export async function GET(request: NextRequest) {
     return response;
   };
   if (params.has("error")) {
-    return end(params.get("error") === "access_denied" ? "/?auth_error=access_denied" : "/?auth_error=oauth_failed");
+    return end(params.get("error") === "access_denied" ? "/auth/error?reason=access_denied" : "/auth/error?reason=oauth_failed");
   }
   let session: OAuthState | null = null;
   try {
     const cookie = request.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
     if (cookie) session = JSON.parse(cookie) as OAuthState;
   } catch {
-    return end("/?auth_error=invalid_state");
+    return end("/auth/error?reason=invalid_state");
   }
   if (!session?.state || !session.nonce || !session.verifier || session.state !== params.get("state")) {
-    return end("/?auth_error=invalid_state");
+    return end("/auth/error?reason=invalid_state");
   }
   const code = params.get("code");
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return end("/?auth_error=missing_config");
-  if (!code) return end("/?auth_error=oauth_failed");
+  if (!clientId || !clientSecret) return end("/auth/error?reason=missing_config");
+  if (!code) return end("/auth/error?reason=oauth_failed");
 
   try {
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
@@ -48,7 +48,7 @@ export async function GET(request: NextRequest) {
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (!tokenResponse.ok) return end("/?auth_error=oauth_failed");
+    if (!tokenResponse.ok) return end("/auth/error?reason=oauth_failed");
     const tokens = await tokenResponse.json() as GoogleTokenResponse;
     const { payload } = await jwtVerify<GoogleUserPayload>(tokens.id_token, googleKeys, {
       algorithms: ["RS256"],
@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     });
     const validation = validateInstitutionalEmail(payload.email, payload.hd);
     if (payload.nonce !== session.nonce || !payload.sub || payload.email_verified !== true || !validation.valid) {
-      return end("/?auth_error=unauthorized_domain");
+      return end("/auth/error?reason=unauthorized_domain");
     }
     const identity: SessionUser = {
       id: payload.sub,
@@ -74,6 +74,6 @@ export async function GET(request: NextRequest) {
     response.cookies.set(SESSION_COOKIE_NAME, await createSessionToken(identity), SESSION_COOKIE_OPTIONS);
     return response;
   } catch {
-    return end("/?auth_error=oauth_failed");
+    return end("/auth/error?reason=oauth_failed");
   }
 }

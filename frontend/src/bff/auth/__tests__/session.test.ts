@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { validateInstitutionalEmail } from "../session";
 import { createSessionToken, verifySessionToken } from "../jwt";
 import { SessionUser } from "../types";
+import { safeReturnPath } from "../return-path";
 
 describe("Institutional Email & Domain Validation", () => {
   it("should approve valid @rvce.edu.in institutional email with matching hd", () => {
@@ -73,5 +74,17 @@ describe("JWT Session Token Lifecycle", () => {
   it("should return null for empty or malformed token", async () => {
     assert.equal(await verifySessionToken(""), null);
     assert.equal(await verifySessionToken("invalid.token.payload"), null);
+  });
+});
+
+describe("OAuth continuation paths", () => {
+  it("preserves registration paths and their local query strings", () => {
+    assert.equal(safeReturnPath("/events/demo/register?return=true"), "/events/demo/register?return=true");
+  });
+
+  it("rejects absolute and normalized protocol-relative redirects", () => {
+    for (const path of ["https://example.com", "//example.com", "/..//example.com", "/.%2e//example.com", "/api/auth/logout"]) {
+      assert.equal(safeReturnPath(path), "/events");
+    }
   });
 });

@@ -4,17 +4,31 @@ import { PlatformApiError } from "@/src/lib/platform-api";
 export function assertSameOrigin(request: Request): void {
   const origin = request.headers.get("origin");
   const site = request.headers.get("sec-fetch-site");
-  const allowed = new Set([new URL(request.url).origin]);
-  if (process.env.NEXT_PUBLIC_APP_URL) allowed.add(new URL(process.env.NEXT_PUBLIC_APP_URL).origin);
+  const url = new URL(request.url);
+  const allowed = new Set([url.origin]);
+  // Next's development server may canonicalize 127.0.0.1 to localhost.
+  const host = request.headers.get("host");
+  if (host && /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/.test(host)) {
+    allowed.add(`${url.protocol}//${host}`);
+  }
+  if (process.env.NEXT_PUBLIC_APP_URL)
+    allowed.add(new URL(process.env.NEXT_PUBLIC_APP_URL).origin);
   if (site === "cross-site" || (origin && !allowed.has(origin))) {
-    throw new PlatformApiError(403, "This action must come from the RVCE Events site.");
+    throw new PlatformApiError(
+      403,
+      "This action must come from the RVCE Events site.",
+    );
   }
 }
 
 /** Consumes a bounded request body even when the caller omits Content-Length. */
-export async function readLimitedBody(request: Request, limit: number): Promise<Uint8Array<ArrayBuffer>> {
+export async function readLimitedBody(
+  request: Request,
+  limit: number,
+): Promise<Uint8Array<ArrayBuffer>> {
   const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > limit) throw new PlatformApiError(413, "This upload is too large.");
+  if (Number.isFinite(declared) && declared > limit)
+    throw new PlatformApiError(413, "This upload is too large.");
   const reader = request.body?.getReader();
   if (!reader) return new Uint8Array();
   const chunks: Uint8Array[] = [];
@@ -52,8 +66,17 @@ export function clientAddress(request: Request): string {
 /** Maps safe platform failures to a consistent HTTP response. */
 export function platformErrorResponse(error: unknown): Response {
   if (error instanceof PlatformApiError) {
-    return Response.json({ error: error.message }, { status: error.status, headers: { "Cache-Control": "no-store" } });
+    return Response.json(
+      { error: error.message },
+      { status: error.status, headers: { "Cache-Control": "no-store" } },
+    );
   }
-  console.error("Platform request failed", error instanceof Error ? error.name : "UnknownError");
-  return Response.json({ error: "The platform is temporarily unavailable. Please try again." }, { status: 500 });
+  console.error(
+    "Platform request failed",
+    error instanceof Error ? error.name : "UnknownError",
+  );
+  return Response.json(
+    { error: "The platform is temporarily unavailable. Please try again." },
+    { status: 500 },
+  );
 }

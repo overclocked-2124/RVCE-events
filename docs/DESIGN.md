@@ -43,3 +43,19 @@ The platform is designed for self-hosted execution via Docker Compose:
 - **Modular Monolith first**: Strong package boundaries in Kotlin keep domains decoupled without distributed systems overhead.
 - **Liquibase for all database changes**: No manual DDL; all schema modifications are versioned and audited.
 - **Zero secrets in code**: Strict open-source security compliance; all credentials injected via runtime environment variables.
+
+## AICTE Frontend Direction
+
+- **Product and users**: Student AICTE portfolios and counselor review workflows for RVCE undergraduates and faculty proctors. Students need to understand earned points and evidence; counselors need to review assigned records and record or reverse clearance.
+- **Direction**: Quiet, legible, accountable. Use the existing Cobalt and Blush palette with deep surface tokens for grouped records, Aalto Display for page titles, Inter for interface text, and Space Grotesk for point totals and compact status labels.
+- **Layout**: Left-aligned page titles and task-first sections. Student progress leads into categorized totals and a dated ledger. Counselor views prioritize a searchable proctee list with an expanded ledger for the selected student. On narrow screens, records become stacked rows while keeping the primary action visible.
+- **Spacing and interaction**: Use a consistent 4px spacing base, restrained borders, visible keyboard focus, and sentence-case actions. Clearance changes must describe the current state and the reversible action. Avoid decorative charts; the progress bar maps directly to the 100-point target.
+- **Signature element**: A compact points-to-target meter paired with the exact number of verified points, so progress remains understandable without relying on color.
+
+## V1 visual direction
+
+Campus Noticeboard is **editorial, energetic, and practical**. Students should find an event and register from a phone. Clubs need an orderly desktop workspace for forms and attendee lists. Volunteers need fast, readable feedback at a busy door.
+
+We considered a poster wall, a calendar-first index, and a noticeboard. The noticeboard makes room for posters on the public pages and uses the same date-led hierarchy in lists, tickets, and reports. It also works when a club publishes without a photo.
+
+Cobalt frames the public directory. Blush keeps primary actions and text legible, with deep indigo reserved for forms and workspaces. Aalto Display marks page titles and event names, Inter carries reading and controls, and Space Grotesk distinguishes dates, codes, and points. Layouts share a 4px spacing base, expanding from a single column on phones to aligned content and action columns on desktop. Feedback uses visible focus, inline messages, and short state transitions with reduced-motion support. The signature element is the event's date strip, repeated from discovery to the ticket so students can identify the same event at a glance.

@@ -6,7 +6,7 @@ import { safeReturnPath } from "@/src/bff/auth/return-path";
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const origin = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
-  if (!clientId) return NextResponse.redirect(new URL("/?auth_error=missing_config", origin));
+  if (!clientId) return NextResponse.redirect(new URL("/auth/error?reason=missing_config", origin));
 
   const state = randomBytes(24).toString("base64url");
   const nonce = randomBytes(24).toString("base64url");

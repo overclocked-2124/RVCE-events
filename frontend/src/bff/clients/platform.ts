@@ -8,7 +8,14 @@ import { PlatformApiError } from "@/src/lib/platform-api";
 type PlatformRequest = {
   action: string;
   inputJson: string;
-  actor: { id: string; email: string; name: string; role: string; ipAddress: string; picture: string };
+  actor: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+    ipAddress: string;
+    picture: string;
+  };
 };
 
 type PlatformClient = grpc.Client & {
@@ -16,7 +23,10 @@ type PlatformClient = grpc.Client & {
     request: PlatformRequest,
     metadata: grpc.Metadata,
     options: grpc.CallOptions,
-    callback: (error: grpc.ServiceError | null, reply?: { outputJson: string }) => void,
+    callback: (
+      error: grpc.ServiceError | null,
+      reply?: { outputJson: string },
+    ) => void,
   ): grpc.ClientUnaryCall;
 };
 
@@ -26,10 +36,15 @@ function connection(): PlatformClient {
   if (client) return client;
   const candidates = [
     process.env.PLATFORM_PROTO_PATH,
-    path.resolve(process.cwd(), "../api/proto/platform/v1/platform_service.proto"),
+    path.resolve(
+      process.cwd(),
+      "../api/proto/platform/v1/platform_service.proto",
+    ),
     path.resolve(process.cwd(), "api/proto/platform/v1/platform_service.proto"),
   ];
-  const proto = candidates.find((candidate): candidate is string => Boolean(candidate && existsSync(candidate)));
+  const proto = candidates.find((candidate): candidate is string =>
+    Boolean(candidate && existsSync(candidate)),
+  );
   if (!proto) throw new Error("Platform protobuf contract is unavailable.");
   const definition = grpc.loadPackageDefinition(loadSync(proto));
   const root = definition.rvce as grpc.GrpcObject;
@@ -74,29 +89,51 @@ export async function platformCall<T>(
     ipAddress: options.ipAddress ?? "",
     picture: user?.picture ?? "",
   };
-  const token = process.env.PLATFORM_RPC_TOKEN ||
-    (process.env.NODE_ENV === "production" ? undefined : "rvce-events-local-rpc");
-  if (!token) throw new PlatformApiError(503, "The platform is temporarily unavailable.");
+  const token =
+    process.env.PLATFORM_RPC_TOKEN ||
+    (process.env.NODE_ENV === "production"
+      ? undefined
+      : "rvce-events-local-rpc");
+  if (!token)
+    throw new PlatformApiError(503, "The platform is temporarily unavailable.");
   const metadata = new grpc.Metadata();
   metadata.set("authorization", `Bearer ${token}`);
   return new Promise<T>((resolve, reject) => {
-    connection().execute({ action, inputJson: JSON.stringify(input), actor }, metadata, {
-      deadline: Date.now() + 8000,
-    }, (error, reply) => {
-      if (error) {
-        const explicitStatus = Number(error.metadata.get("platform-status")[0]);
-        const status = Number.isInteger(explicitStatus) && explicitStatus >= 400 && explicitStatus <= 599
-          ? explicitStatus
-          : statusCodes[error.code] ?? 500;
-        const message = status >= 500 ? "The platform is temporarily unavailable. Please try again." : error.details;
-        reject(new PlatformApiError(status, message));
-        return;
-      }
-      try {
-        resolve(JSON.parse(reply?.outputJson || "null") as T);
-      } catch {
-        reject(new PlatformApiError(502, "The platform returned an unreadable response."));
-      }
-    });
+    connection().execute(
+      { action, inputJson: JSON.stringify(input), actor },
+      metadata,
+      {
+        deadline: Date.now() + 8000,
+      },
+      (error, reply) => {
+        if (error) {
+          const explicitStatus = Number(
+            error.metadata.get("platform-status")[0],
+          );
+          const status =
+            Number.isInteger(explicitStatus) &&
+            explicitStatus >= 400 &&
+            explicitStatus <= 599
+              ? explicitStatus
+              : (statusCodes[error.code] ?? 500);
+          const message =
+            status >= 500
+              ? "The platform is temporarily unavailable. Please try again."
+              : error.details;
+          reject(new PlatformApiError(status, message));
+          return;
+        }
+        try {
+          resolve(JSON.parse(reply?.outputJson || "null") as T);
+        } catch {
+          reject(
+            new PlatformApiError(
+              502,
+              "The platform returned an unreadable response.",
+            ),
+          );
+        }
+      },
+    );
   });
 }

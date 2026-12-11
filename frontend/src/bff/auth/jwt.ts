@@ -5,8 +5,8 @@ const DEFAULT_SECRET = "rvce-events-development-secret-key-min-32-chars";
 
 function getSecretKey(): Uint8Array {
   const secret = process.env.AUTH_SECRET || (process.env.NODE_ENV !== "production" ? DEFAULT_SECRET : "");
-  if (!secret) {
-    throw new Error("AUTH_SECRET environment variable is required.");
+  if (!secret || (process.env.NODE_ENV === "production" && new TextEncoder().encode(secret).byteLength < 32)) {
+    throw new Error("AUTH_SECRET must contain at least 32 bytes in production.");
   }
   return new TextEncoder().encode(secret);
 }

@@ -4,7 +4,7 @@ export function safeReturnPath(value: string | null | undefined): string {
   try {
     const base = "https://event-console.invalid";
     const url = new URL(value, base);
-    if (url.origin !== base || url.pathname.startsWith("/api/")) return "/events";
+    if (url.origin !== base || url.pathname.startsWith("/api/") || url.pathname.startsWith("//")) return "/events";
     return url.pathname + url.search + url.hash;
   } catch {
     return "/events";
